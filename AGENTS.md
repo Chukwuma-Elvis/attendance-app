@@ -20,6 +20,10 @@ Context for AI agents and team members working in this repository.
 
 ## Conventions
 - Next.js 16 App Router, React 18, TypeScript strict, Prisma ORM.
+- **UI Design System:**
+  - Palette grounded in `public/app-logo.png`: `#F8FAFC` canvas, `#FFFFFF` hairline-bordered (`#E2E8F0`) panels, `#0F172A` slate-navy rail/ink, `#475569` muted ink, `#0F766E` emerald-teal primary accent (WCAG AA).
+  - Typography: `IBM Plex Sans` (sentence case) and `IBM Plex Mono` (`tabular-nums` for clocks, shift windows, PINs, and NGN figures).
+  - Icons & copy: Use uniform 1.5px stroke SVG icons from `src/components/ui/Icons.tsx`; never use emoji UI icons, ALL-CAPS tracked eyebrows, or trailing `→` arrows on buttons/links.
 - **Security Baseline:**
   - Strict primitive validation on all ID parameters (`isValidId`). Never pass unvalidated request objects directly into Prisma queries.
   - Never return raw `error.message` or stack traces in HTTP 500 responses; always use sanitized generic messages.
@@ -43,5 +47,5 @@ Context for AI agents and team members working in this repository.
 
 ## Lifecycle work in progress
 Per-change artifacts live in `sdlc/<change-slug>/`. Before doing any work on a change, read its `WORKLOG.md` first: it holds the current state, the next action, every decision made so far, and the agreed conventions. Continue from its "Resume here" section, follow its decisions and conventions, and update it as you work. Then read `intent.md`, `spec.md` and `plan.md` before changing code for that change.
-Active change: None.
+Active change: `sdlc/frontend-design-revamp/WORKLOG.md`.
 Completed changes: `sdlc/attendance-ci-cd/WORKLOG.md`, `sdlc/pentagi-security-hardening/WORKLOG.md`, `sdlc/ui-performance-opt/WORKLOG.md`.
