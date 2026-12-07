@@ -12,6 +12,7 @@ Run these passes and tag each finding with its pass:
   - Rate limiting: verify rate limiting is present on brute-forceable authentication/biometric endpoints.
 - **Compliance**: the change matches the active change's `sdlc/<change-slug>/spec.md` and `plan.md` (when applicable). Flag any drift.
 - **Performance**: ensure validation and rate limiting overhead remains < 5ms.
+- **Design / UI**: verify adherence to `AGENTS.md` UI Design System tokens (slate/emerald palette, `IBM Plex Sans`/`Mono` with `tabular-nums`, inline SVG icons, zero emoji UI chrome, WCAG AA contrast, and 375px mobile responsiveness).
 
 ## Severity
 - **Important**: would break behavior, leak sensitive metadata, or breach security baseline. Must be resolved before merge.
