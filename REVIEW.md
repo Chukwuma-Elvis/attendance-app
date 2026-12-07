@@ -10,7 +10,7 @@ Run these passes and tag each finding with its pass:
   - Information disclosure: ensure no raw GPS coordinates, pin hashes, or employee roles are exposed publicly.
   - Error hygiene: ensure no internal stack traces or file system paths are returned in HTTP 500 responses.
   - Rate limiting: verify rate limiting is present on brute-forceable authentication/biometric endpoints.
-- **Compliance**: the change matches `sdlc/pentagi-security-hardening/spec.md` and `plan.md`. Flag any drift.
+- **Compliance**: the change matches the active change's `sdlc/<change-slug>/spec.md` and `plan.md` (when applicable). Flag any drift.
 - **Performance**: ensure validation and rate limiting overhead remains < 5ms.
 
 ## Severity

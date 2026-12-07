@@ -16,6 +16,7 @@ Context for AI agents and team members working in this repository.
 - Build: `npm run build`
 - Dev: `npm run dev`
 - Lint: `npm run lint`
+- Test: `npm test`
 
 ## Conventions
 - Next.js 16 App Router, React 18, TypeScript strict, Prisma ORM.
@@ -36,9 +37,11 @@ Context for AI agents and team members working in this repository.
 - Relying on client-side geofencing distance calculations rather than server-side validation.
 
 ## Verifying your work
+- `npm run lint` (zero TypeScript errors).
+- `npm test` (security audit verification suite passes).
 - `npm run build` (must finish with zero errors).
 
 ## Lifecycle work in progress
 Per-change artifacts live in `sdlc/<change-slug>/`. Before doing any work on a change, read its `WORKLOG.md` first: it holds the current state, the next action, every decision made so far, and the agreed conventions. Continue from its "Resume here" section, follow its decisions and conventions, and update it as you work. Then read `intent.md`, `spec.md` and `plan.md` before changing code for that change.
-Active change: `sdlc/attendance-ci-cd/WORKLOG.md`.
-Completed changes: `sdlc/pentagi-security-hardening/WORKLOG.md`.
+Active change: None.
+Completed changes: `sdlc/attendance-ci-cd/WORKLOG.md`, `sdlc/pentagi-security-hardening/WORKLOG.md`, `sdlc/ui-performance-opt/WORKLOG.md`.
