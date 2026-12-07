@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { IconDownload } from "@/components/ui/Icons";
 
 type Breakdown = {
   employeeId: string;
@@ -52,24 +53,43 @@ export default function DeductionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Deductions</h1>
-        <Link href="/admin/infractions" className="btn-secondary text-sm">
-          Apply an Infraction →
-        </Link>
-      </div>
-
-      <div className="card flex flex-wrap items-end gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
         <div>
-          <label className="block text-sm font-medium mb-1">From</label>
-          <input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <h1 className="page-title">Deductions</h1>
+          <p className="page-subtitle">Attendance and infraction deduction totals by employee.</p>
+        </div>
+        <Link href="/admin/infractions" className="btn-secondary text-xs">
+          Record an infraction
+        </Link>
+      </header>
+
+      <div className="panel flex flex-wrap items-end gap-3">
+        <div>
+          <label htmlFor="ded-from" className="field-label">
+            From
+          </label>
+          <input
+            id="ded-from"
+            type="date"
+            className="input font-mono num"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">To</label>
-          <input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} />
+          <label htmlFor="ded-to" className="field-label">
+            To
+          </label>
+          <input
+            id="ded-to"
+            type="date"
+            className="input font-mono num"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
         </div>
         <button className="btn-secondary" onClick={load}>
-          Apply Filter
+          Apply filter
         </button>
         <a
           href={canExport ? exportHref : undefined}
@@ -77,50 +97,53 @@ export default function DeductionsPage() {
           title={canExport ? undefined : "Select both a From and To date to export"}
           className={`btn-primary ${!canExport ? "pointer-events-none opacity-50" : ""}`}
         >
-          Export to Excel
+          <IconDownload size={14} />
+          <span>Export Excel</span>
         </a>
-        <div className="w-full sm:w-auto sm:ml-auto text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-          <p className="text-xs uppercase text-gray-500">Grand Total</p>
-          <p className="text-xl font-bold text-brand">{formatCurrency(grandTotal)}</p>
+        <div className="w-full sm:w-auto sm:ml-auto text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-line">
+          <p className="text-xs font-medium text-ink-muted">Grand total</p>
+          <p className="text-xl font-semibold font-mono num text-brand">{formatCurrency(grandTotal)}</p>
         </div>
       </div>
 
-      <div className="card overflow-x-auto">
+      <div className="panel !p-0 overflow-x-auto">
         <table className="data-table">
           <thead>
             <tr>
               <th>Name</th>
               <th>Role</th>
-              <th>Present</th>
-              <th>Late</th>
-              <th>Absent</th>
-              <th>Excused</th>
-              <th>Off Day</th>
-              <th>Minor Infr.</th>
-              <th>Major Infr.</th>
-              <th>Total Deduction</th>
+              <th className="text-right">Present</th>
+              <th className="text-right">Late</th>
+              <th className="text-right">Absent</th>
+              <th className="text-right">Excused</th>
+              <th className="text-right">Off day</th>
+              <th className="text-right">Minor infr.</th>
+              <th className="text-right">Major infr.</th>
+              <th className="text-right">Total deduction</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={10} className="text-center text-gray-400 py-6">
+                <td colSpan={10} className="text-center text-ink-muted py-6">
                   Loading...
                 </td>
               </tr>
             )}
             {rows.map((r) => (
               <tr key={r.employeeId}>
-                <td>{r.name}</td>
-                <td>{r.role}</td>
-                <td>{r.present}</td>
-                <td>{r.late}</td>
-                <td>{r.absent}</td>
-                <td>{r.excused}</td>
-                <td>{r.offDay}</td>
-                <td>{r.minorInfractions}</td>
-                <td>{r.majorInfractions}</td>
-                <td className="font-medium">{formatCurrency(r.totalDeduction)}</td>
+                <td className="font-medium text-ink">{r.name}</td>
+                <td className="text-ink-muted">{r.role}</td>
+                <td className="text-right font-mono num">{r.present}</td>
+                <td className="text-right font-mono num">{r.late}</td>
+                <td className="text-right font-mono num">{r.absent}</td>
+                <td className="text-right font-mono num">{r.excused}</td>
+                <td className="text-right font-mono num text-ink-muted">{r.offDay}</td>
+                <td className="text-right font-mono num">{r.minorInfractions}</td>
+                <td className="text-right font-mono num">{r.majorInfractions}</td>
+                <td className="text-right font-mono num font-semibold text-ink">
+                  {formatCurrency(r.totalDeduction)}
+                </td>
               </tr>
             ))}
           </tbody>

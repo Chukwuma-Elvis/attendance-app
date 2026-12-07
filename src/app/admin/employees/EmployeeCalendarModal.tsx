@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IconAlertTriangle, IconCalendar, IconClock, IconFingerprint, IconKey, IconSettings, IconShieldCheck } from "@/components/ui/Icons";
 
 type Employee = {
   id: string;
@@ -509,59 +510,61 @@ export default function EmployeeCalendarModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-slate-950/50" onClick={onClose} />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative bg-surface border border-line rounded-md shadow-xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 p-4 sm:p-5 border-b border-gray-200 bg-white shrink-0">
+        <div className="flex items-center justify-between gap-3 p-4 sm:p-5 border-b border-line bg-surface shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg sm:text-xl font-bold text-gray-900 truncate">{employee.name}</h2>
+              <h2 className="text-lg sm:text-xl font-semibold text-ink truncate">{employee.name}</h2>
               <span
-                className={`text-xs font-medium rounded-full px-2 py-0.5 ${
-                  employee.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+                className={`text-xs font-medium rounded px-2 py-0.5 border ${
+                  employee.active
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : "bg-slate-100 text-ink-muted border-line"
                 }`}
               >
                 {employee.active ? "Active" : "Inactive"}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-gray-500 truncate">{employee.role}</p>
+            <p className="text-xs sm:text-sm text-ink-muted truncate">{employee.role}</p>
           </div>
 
           <button
             onClick={onClose}
             aria-label="Close"
-            className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg p-2 transition text-2xl leading-none"
+            className="text-ink-muted hover:text-ink hover:bg-slate-100 rounded p-1.5 transition text-2xl leading-none"
           >
             &times;
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex border-b border-gray-200 px-3 sm:px-5 bg-gray-50/50 shrink-0 overflow-x-auto no-scrollbar">
+        <div className="flex border-b border-line px-3 sm:px-5 bg-slate-50/70 shrink-0 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab("calendar")}
             className={`py-2.5 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 transition -mb-px flex items-center gap-1.5 shrink-0 ${
               activeTab === "calendar"
                 ? "border-brand text-brand font-semibold"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                : "border-transparent text-ink-muted hover:text-ink"
             }`}
           >
-            <span>📅</span>
-            <span>Monthly Summary</span>
+            <IconCalendar size={14} />
+            <span>Monthly summary</span>
           </button>
           <button
             onClick={() => setActiveTab("settings")}
             className={`py-2.5 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 transition -mb-px flex items-center gap-1.5 shrink-0 ${
               activeTab === "settings"
                 ? "border-brand text-brand font-semibold"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                : "border-transparent text-ink-muted hover:text-ink"
             }`}
           >
-            <span>⚙️</span>
-            <span>Profile & Schedule</span>
+            <IconSettings size={14} />
+            <span>Profile &amp; schedule</span>
           </button>
         </div>
 
@@ -621,7 +624,7 @@ export default function EmployeeCalendarModal({
 
                   {/* Export Options: Excel or PDF */}
                   <div className="flex items-center gap-1.5 pl-1 sm:pl-2 border-l border-gray-200">
-                    <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider hidden sm:inline">
+                    <span className="text-xs font-medium text-ink-muted hidden sm:inline">
                       Export:
                     </span>
                     <a
@@ -650,50 +653,51 @@ export default function EmployeeCalendarModal({
                 </div>
               </div>
 
-              {/* Monthly Stats Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
-                <div className="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 sm:p-3 text-center">
-                  <p className="text-xs text-emerald-800 font-medium">Present</p>
-                  <p className="text-xl sm:text-2xl font-bold text-emerald-900">{presentCount}</p>
-                  <p className="text-[10px] text-emerald-700">
-                    {attendanceRate !== null ? `${attendanceRate}% rate` : "No duty records"}
+              {/* Monthly Stats Strip */}
+              <div className="metric-strip grid-cols-2 sm:grid-cols-5">
+                <div className="p-2.5 sm:p-3">
+                  <p className="text-xs text-ink-muted font-medium">Present</p>
+                  <p className="text-lg sm:text-xl font-semibold font-mono num text-emerald-800">{presentCount}</p>
+                  <p className="text-[10px] text-ink-subtle num">
+                    {attendanceRate !== null ? `${attendanceRate}% rate` : "No records"}
                   </p>
                 </div>
 
-                <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 sm:p-3 text-center">
-                  <p className="text-xs text-amber-800 font-medium">Late</p>
-                  <p className="text-xl sm:text-2xl font-bold text-amber-900">{lateCount}</p>
-                  <p className="text-[10px] text-amber-700">Days late</p>
+                <div className="p-2.5 sm:p-3">
+                  <p className="text-xs text-ink-muted font-medium">Late</p>
+                  <p className="text-lg sm:text-xl font-semibold font-mono num text-amber-800">{lateCount}</p>
+                  <p className="text-[10px] text-ink-subtle">Days late</p>
                 </div>
 
-                <div className="bg-rose-50/80 border border-rose-200 rounded-xl p-2.5 sm:p-3 text-center">
-                  <p className="text-xs text-rose-800 font-medium">Absent</p>
-                  <p className="text-xl sm:text-2xl font-bold text-rose-900">{absentCount}</p>
-                  <p className="text-[10px] text-rose-700">Days absent</p>
+                <div className="p-2.5 sm:p-3">
+                  <p className="text-xs text-ink-muted font-medium">Absent</p>
+                  <p className="text-lg sm:text-xl font-semibold font-mono num text-red-800">{absentCount}</p>
+                  <p className="text-[10px] text-ink-subtle">Days absent</p>
                 </div>
 
-                <div className="bg-purple-50/80 border border-purple-200 rounded-xl p-2.5 sm:p-3 text-center">
-                  <p className="text-xs text-purple-800 font-medium">Excused</p>
-                  <p className="text-xl sm:text-2xl font-bold text-purple-900">{excusedCount}</p>
-                  <p className="text-[10px] text-purple-700">Excused leave</p>
+                <div className="p-2.5 sm:p-3">
+                  <p className="text-xs text-ink-muted font-medium">Excused</p>
+                  <p className="text-lg sm:text-xl font-semibold font-mono num text-ink">{excusedCount}</p>
+                  <p className="text-[10px] text-ink-subtle">Excused leave</p>
                 </div>
 
-                <div className="bg-gray-100 border border-gray-200 rounded-xl p-2.5 sm:p-3 text-center col-span-2 sm:col-span-1">
-                  <p className="text-xs text-gray-600 font-medium">Off Days</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-800">{offCount}</p>
-                  <p className="text-[10px] text-gray-500">Rest / off days</p>
+                <div className="p-2.5 sm:p-3 col-span-2 sm:col-span-1">
+                  <p className="text-xs text-ink-muted font-medium">Off days</p>
+                  <p className="text-lg sm:text-xl font-semibold font-mono num text-ink-muted">{offCount}</p>
+                  <p className="text-[10px] text-ink-subtle">Rest days</p>
                 </div>
               </div>
 
               {/* Deductions banner if any */}
               {totalDeductions > 0 && (
-                <div className="flex items-center justify-between bg-red-50/70 border border-red-200 rounded-xl px-3.5 py-2 text-xs text-red-900">
+                <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded px-3.5 py-2 text-xs text-red-900">
                   <div className="flex items-center gap-1.5 font-medium">
-                    <span>⚠️ Deductions this month:</span>
-                    <span>{formatCurrency(totalDeductions)}</span>
+                    <IconAlertTriangle size={14} className="text-red-700" />
+                    <span>Deductions this month:</span>
+                    <span className="font-mono num font-semibold">{formatCurrency(totalDeductions)}</span>
                   </div>
                   {totalInfractions > 0 && (
-                    <span className="text-red-700">
+                    <span className="text-red-800 num">
                       ({totalInfractions} infraction{totalInfractions > 1 ? "s" : ""})
                     </span>
                   )}
@@ -701,7 +705,7 @@ export default function EmployeeCalendarModal({
               )}
 
               {/* Calendar Grid */}
-              <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white shadow-sm">
+              <div className="border border-line rounded-md overflow-hidden bg-surface">
                 {/* Weekday headers */}
                 <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50/80 text-center text-xs font-semibold text-gray-600 py-2">
                   {WEEKDAYS.map((w, idx) => (
@@ -745,8 +749,8 @@ export default function EmployeeCalendarModal({
                       badgeClass = "bg-rose-100 text-rose-800 border border-rose-300";
                       label = "Absent";
                     } else if (day.status === "EXCUSED") {
-                      cellBg = "bg-purple-50 text-purple-900 hover:bg-purple-100/70";
-                      badgeClass = "bg-purple-100 text-purple-800 border border-purple-300";
+                      cellBg = "bg-slate-100/80 text-ink hover:bg-slate-200/70";
+                      badgeClass = "bg-slate-200 text-slate-800 border border-slate-300";
                       label = "Excused";
                     } else if (day.isWorkingDay && !day.isFuture) {
                       // Unrecorded past working day
@@ -806,8 +810,8 @@ export default function EmployeeCalendarModal({
 
               {/* Day Inspector card if a day is clicked */}
               {selectedDay && (
-                <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-3 text-xs space-y-1.5 animate-in fade-in duration-100">
-                  <div className="flex items-center justify-between font-semibold text-blue-900">
+                <div className="bg-slate-50 border border-line rounded p-3 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between font-semibold text-ink">
                     <span>
                       {new Date(`${selectedDay.dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
                         weekday: "short",
@@ -819,7 +823,7 @@ export default function EmployeeCalendarModal({
                     </span>
                     <button
                       onClick={() => setSelectedDay(null)}
-                      className="text-blue-500 hover:text-blue-800 text-sm leading-none"
+                      className="text-ink-muted hover:text-ink text-sm leading-none"
                     >
                       &times;
                     </button>
@@ -866,36 +870,34 @@ export default function EmployeeCalendarModal({
               )}
 
               {/* Color Code Legend */}
-              <div className="bg-gray-50 border border-gray-200 rounded-xl p-3">
-                <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wider">
-                  Color Legend
+              <div className="bg-slate-50 border border-line rounded p-3">
+                <p className="text-xs font-medium text-ink-muted mb-2">
+                  Legend
                 </p>
                 <div className="flex items-center gap-3 flex-wrap text-xs">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-300 shrink-0" />
-                    <span className="text-gray-700 font-medium">Present</span>
+                    <span className="w-3 h-3 rounded bg-emerald-100 border border-emerald-300 shrink-0" />
+                    <span className="text-ink">Present</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-300 shrink-0" />
-                    <span className="text-gray-700 font-medium">Late</span>
+                    <span className="w-3 h-3 rounded bg-amber-100 border border-amber-300 shrink-0" />
+                    <span className="text-ink">Late</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-300 shrink-0" />
-                    <span className="text-gray-700 font-medium">Absent</span>
+                    <span className="w-3 h-3 rounded bg-red-100 border border-red-300 shrink-0" />
+                    <span className="text-ink">Absent</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded bg-purple-100 border border-purple-300 shrink-0" />
-                    <span className="text-gray-700 font-medium">Excused</span>
+                    <span className="w-3 h-3 rounded bg-slate-200 border border-slate-300 shrink-0" />
+                    <span className="text-ink">Excused</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded bg-gray-100 border border-gray-300 shrink-0" />
-                    <span className="text-gray-700 font-semibold">Off Day (Grey)</span>
+                    <span className="w-3 h-3 rounded bg-slate-100 border border-line-strong shrink-0" />
+                    <span className="text-ink-muted">Off day</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-red-600 text-white text-[8px] flex items-center justify-center font-bold shrink-0">
-                      !
-                    </span>
-                    <span className="text-gray-700 font-medium">Infraction</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-700 shrink-0" />
+                    <span className="text-ink">Infraction</span>
                   </div>
                 </div>
               </div>
@@ -970,14 +972,15 @@ export default function EmployeeCalendarModal({
               </div>
 
               {/* Custom Shift Timings (Individual Employee Overrides) */}
-              <div className="space-y-3 pt-4 border-t border-gray-200">
+              <div className="space-y-3 pt-4 border-t border-line">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
-                    <span>⏰</span> Custom Shift Timings (Optional)
+                  <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                    <IconClock size={15} className="text-brand" />
+                    <span>Custom shift timings (optional)</span>
                   </h3>
                   {Boolean(customInStart || customInCutoff || customInEnd || customOutStart || customOutEnd) && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-purple-100 text-purple-800 border border-purple-200">
-                      Custom Hours Active
+                    <span className="text-[11px] px-2 py-0.5 rounded font-medium bg-brand-soft text-brand border border-brand-border">
+                      Custom hours active
                     </span>
                   )}
                 </div>
@@ -1102,77 +1105,77 @@ export default function EmployeeCalendarModal({
               </div>
 
               {/* Biometric Device Security & Authorization */}
-              <div className="pt-4 border-t border-gray-200 space-y-3">
+              <div className="pt-4 border-t border-line space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
-                    <span>🔐</span> Mobile Biometrics & Device Lock
+                  <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                    <IconFingerprint size={15} className="text-brand" />
+                    <span>Mobile biometrics &amp; device lock</span>
                   </h3>
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+                    className={`text-[11px] px-2 py-0.5 rounded font-medium border ${
                       (employee._count?.biometricCredentials ?? 0) > 0
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-gray-100 text-gray-600"
+                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                        : "bg-slate-100 text-ink-muted border-line"
                     }`}
                   >
                     {(employee._count?.biometricCredentials ?? 0) > 0
-                      ? "Device Paired"
-                      : "Not Enrolled"}
+                      ? "Device paired"
+                      : "Not enrolled"}
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-500">
-                  Employees cannot change their registered biometric device without admin authorization. This prevents buddy punching and unauthorized phone switching.
+                <p className="text-xs text-ink-muted">
+                  Employees cannot change their registered biometric device without administrator authorization.
                 </p>
 
                 {biometricActionMsg && (
-                  <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
+                  <div className="p-2.5 rounded bg-emerald-50 text-emerald-900 text-xs border border-emerald-200">
                     {biometricActionMsg}
                   </div>
                 )}
 
-                {/* If employee has requested a reset */}
                 {employee.biometricResetRequested && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-2">
-                    <p className="font-bold text-amber-900 flex items-center gap-1">
-                      <span>⏳</span> Biometric Device Change Requested
+                  <div className="bg-amber-50 border border-amber-200 rounded p-3 text-xs space-y-2">
+                    <p className="font-semibold text-amber-900 flex items-center gap-1.5">
+                      <IconClock size={14} />
+                      <span>Biometric device change requested</span>
                     </p>
                     <p className="text-[11px] text-amber-800">
-                      {employee.name} requested permission to register a new phone/device.
+                      {employee.name} requested permission to register a new phone or device.
                     </p>
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => handleBiometricAction("ALLOW_RESET")}
                         disabled={biometricActionLoading}
-                        className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 text-xs !py-1.5 shadow-sm"
+                        className="btn-primary text-xs py-1.5"
                       >
-                        Approve Device Change
+                        Approve device change
                       </button>
                       <button
                         type="button"
                         onClick={() => handleBiometricAction("REJECT_RESET")}
                         disabled={biometricActionLoading}
-                        className="btn-secondary text-xs !py-1.5"
+                        className="btn-secondary text-xs py-1.5"
                       >
-                        Reject Request
+                        Reject request
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* If reset is already allowed */}
                 {employee.biometricResetAllowed && !employee.biometricResetRequested && (
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
-                    <p className="font-bold text-emerald-900 flex items-center gap-1">
-                      <span>🔓</span> Permission Granted
+                  <div className="bg-emerald-50 border border-emerald-200 rounded p-3 text-xs space-y-1">
+                    <p className="font-semibold text-emerald-900 flex items-center gap-1.5">
+                      <IconShieldCheck size={14} className="text-signal-okText" />
+                      <span>Reset permission granted</span>
                     </p>
                     <p className="text-[11px] text-emerald-800">
-                      {employee.name} is authorized to register a new device from the self-check-in portal. Once paired, the lock will reactivate automatically.
+                      {employee.name} is authorized to pair a new device from the check-in portal. The lock reactivates once paired.
                     </p>
                   </div>
                 )}
 
-                {/* Action buttons */}
                 {(employee._count?.biometricCredentials ?? 0) > 0 && (
                   <div className="flex items-center gap-2 flex-wrap pt-1">
                     {!employee.biometricResetAllowed && !employee.biometricResetRequested && (
@@ -1180,94 +1183,90 @@ export default function EmployeeCalendarModal({
                         type="button"
                         onClick={() => handleBiometricAction("ALLOW_RESET")}
                         disabled={biometricActionLoading}
-                        className="btn-secondary text-xs !py-1.5 flex items-center gap-1"
+                        className="btn-secondary text-xs py-1.5"
                       >
-                        <span>🔓</span> Allow Biometric Re-Registration
+                        <IconShieldCheck size={14} />
+                        <span>Allow biometric re-registration</span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => handleBiometricAction("REVOKE")}
                       disabled={biometricActionLoading}
-                      className="text-xs text-red-600 hover:text-red-700 hover:underline px-2 py-1 font-medium"
+                      className="text-xs text-red-700 hover:text-red-800 hover:underline px-2 py-1 font-medium"
                     >
-                      Revoke &amp; Clear Biometrics
+                      Revoke &amp; clear biometrics
                     </button>
                   </div>
                 )}
               </div>
 
               {/* 6-Digit PIN Check-In Section */}
-              <div className="pt-4 border-t border-gray-200 space-y-3">
+              <div className="pt-4 border-t border-line space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
-                    <span>🔢</span> 6-Digit PIN Check-In
+                  <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                    <IconKey size={15} className="text-brand" />
+                    <span>6-digit PIN check-in</span>
                   </h3>
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+                    className={`text-[11px] px-2 py-0.5 rounded font-medium border ${
                       pinAllowed && hasPinSet
-                        ? "bg-indigo-100 text-indigo-800 border border-indigo-200"
+                        ? "bg-brand-soft text-brand border-brand-border"
                         : hasPinSet
-                        ? "bg-amber-100 text-amber-800 border border-amber-200"
-                        : "bg-gray-100 text-gray-600 border border-gray-200"
+                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                        : "bg-slate-100 text-ink-muted border-line"
                     }`}
                   >
                     {pinAllowed && hasPinSet
-                      ? "PIN Active"
+                      ? "PIN active"
                       : hasPinSet
-                      ? "PIN Disabled"
-                      : "No PIN Configured"}
+                      ? "PIN disabled"
+                      : "No PIN configured"}
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-500">
-                  Allow this employee to check in using a 6-digit PIN on their phone instead of biometrics (Face ID/fingerprint). Only employees you explicitly authorize here will have the PIN option. GPS workplace location and shift hours remain strictly enforced.
+                <p className="text-xs text-ink-muted">
+                  Allow this employee to check in using a 6-digit PIN instead of biometrics. GPS geofencing and shift windows remain enforced.
                 </p>
 
                 {pinMsg && (
                   <div
-                    className={`p-2.5 rounded-lg text-xs border ${
+                    className={`p-2.5 rounded text-xs border ${
                       pinMsg.type === "success"
-                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                        : "bg-rose-50 text-rose-800 border-rose-200"
+                        ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+                        : "bg-red-50 text-red-800 border-red-200"
                     }`}
                   >
                     {pinMsg.text}
                   </div>
                 )}
 
-                {/* If PIN is already set */}
                 {hasPinSet && (
-                  <div className="bg-indigo-50/50 border border-indigo-200/80 rounded-xl p-3 text-xs space-y-2">
+                  <div className="bg-slate-50 border border-line rounded p-3 text-xs space-y-2">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div>
-                        <p className="font-semibold text-indigo-950">PIN Authorization Status</p>
-                        <p className="text-[11px] text-indigo-700">
+                        <p className="font-semibold text-ink">PIN authorization status</p>
+                        <p className="text-[11px] text-ink-muted">
                           {pinAllowed
-                            ? "This employee is currently authorized to check in via 6-digit PIN."
-                            : "A PIN is stored, but PIN check-in is temporarily disabled."}
+                            ? "Authorized to check in with 6-digit PIN."
+                            : "PIN is stored, but PIN check-in is disabled."}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={togglePinAllowed}
                         disabled={savingPin}
-                        className={`text-xs px-3 py-1.5 rounded-lg font-semibold border transition ${
-                          pinAllowed
-                            ? "bg-amber-600 text-white border-amber-700 hover:bg-amber-700"
-                            : "bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700"
-                        }`}
+                        className={pinAllowed ? "btn-secondary text-xs py-1.5" : "btn-primary text-xs py-1.5"}
                       >
-                        {pinAllowed ? "Disable PIN Check-In" : "Enable PIN Check-In"}
+                        {pinAllowed ? "Disable PIN check-in" : "Enable PIN check-in"}
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Set / Update PIN */}
-                <div className="space-y-2 bg-gray-50 border border-gray-200 rounded-xl p-3">
-                  <label className="block text-xs font-semibold text-gray-700">
-                    {hasPinSet ? "Update / Change 6-Digit PIN" : "Set 6-Digit PIN for Employee"}
+                <div className="space-y-2 bg-slate-50 border border-line rounded p-3">
+                  <label className="field-label">
+                    {hasPinSet ? "Update 6-digit PIN" : "Set 6-digit PIN for employee"}
                   </label>
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="relative w-full sm:w-36">
@@ -1287,10 +1286,10 @@ export default function EmployeeCalendarModal({
                         <button
                           type="button"
                           onClick={() => setShowPin((v) => !v)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm p-1"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink text-[11px] font-medium px-1.5 py-0.5"
                           title={showPin ? "Hide PIN" : "Show PIN"}
                         >
-                          {showPin ? "🙈" : "👁️"}
+                          {showPin ? "Hide" : "Show"}
                         </button>
                       )}
                     </div>
@@ -1298,9 +1297,9 @@ export default function EmployeeCalendarModal({
                     <button
                       type="button"
                       onClick={generateRandomPin}
-                      className="btn-secondary text-xs !py-2 sm:!py-1.5 flex items-center gap-1"
+                      className="btn-secondary text-xs !py-2 sm:!py-1.5"
                     >
-                      <span>🎲</span> Generate Random PIN
+                      Generate random PIN
                     </button>
 
                     <button

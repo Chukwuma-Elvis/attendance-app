@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback } from "react";
+import { IconFingerprint, IconKey } from "@/components/ui/Icons";
 
 type AuthModeTabsProps = {
   authMode: "BIOMETRIC" | "PIN";
@@ -26,28 +27,30 @@ const AuthModeTabs = memo(function AuthModeTabs({
   }
 
   return (
-    <div className="flex bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-xs">
+    <div className="inline-flex bg-slate-100 p-0.5 rounded border border-line text-xs">
       <button
         type="button"
         onClick={handleBiometricClick}
-        className={`px-2.5 py-1 rounded-md font-semibold transition ${
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-medium transition-colors ${
           authMode === "BIOMETRIC"
-            ? "bg-white text-gray-900 shadow-2xs"
-            : "text-gray-500 hover:text-gray-700"
+            ? "bg-surface text-ink border border-line"
+            : "text-ink-muted hover:text-ink"
         }`}
       >
-        🔐 Biometric
+        <IconFingerprint size={14} />
+        <span>Biometric</span>
       </button>
       <button
         type="button"
         onClick={handlePinClick}
-        className={`px-2.5 py-1 rounded-md font-semibold transition ${
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-medium transition-colors ${
           authMode === "PIN"
-            ? "bg-white text-indigo-700 shadow-2xs"
-            : "text-gray-500 hover:text-gray-700"
+            ? "bg-surface text-brand border border-line"
+            : "text-ink-muted hover:text-ink"
         }`}
       >
-        🔢 6-Digit PIN
+        <IconKey size={14} />
+        <span>6-digit PIN</span>
       </button>
     </div>
   );

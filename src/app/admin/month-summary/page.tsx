@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import EmployeeCalendarModal from "../employees/EmployeeCalendarModal";
+import { IconCalendar, IconDashboard, IconDownload, IconReceipt, IconX } from "@/components/ui/Icons";
 
 type DayInfo = {
   date: string;
@@ -199,32 +200,28 @@ export default function MonthSummaryPage() {
 
   return (
     <div className="space-y-6">
-      {/* Month Navigator Card */}
-      <div className="card">
+      {/* Month Navigator */}
+      <div className="panel">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs uppercase tracking-wider font-semibold text-gray-500">
-                {data?.departmentName || "Team"}
-              </span>
-              <span className="text-xs text-gray-400">•</span>
-              <span className="text-xs text-gray-500 font-medium">General Month View</span>
-            </div>
+            <p className="text-xs font-medium text-ink-muted">
+              {data?.departmentName || "Department"} — Month summary
+            </p>
             <div className="flex items-center gap-2 sm:gap-3 mt-1">
               <button
                 onClick={prevMonth}
                 aria-label="Previous month"
-                className="btn-secondary text-lg px-3 py-1 shrink-0"
+                className="btn-secondary text-base px-2.5 py-1 shrink-0"
               >
                 ‹
               </button>
-              <h1 className="text-2xl sm:text-3xl font-bold text-brand">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink">
                 {monthName} {yearNum}
               </h1>
               <button
                 onClick={nextMonth}
                 aria-label="Next month"
-                className="btn-secondary text-lg px-3 py-1 shrink-0"
+                className="btn-secondary text-base px-2.5 py-1 shrink-0"
               >
                 ›
               </button>
@@ -234,7 +231,7 @@ export default function MonthSummaryPage() {
           <div className="flex items-center gap-2 flex-wrap">
             <input
               type="month"
-              className="input font-medium"
+              className="input font-mono num font-medium"
               value={selectedMonth}
               onChange={(e) => {
                 if (e.target.value) setSelectedMonth(e.target.value);
@@ -243,94 +240,91 @@ export default function MonthSummaryPage() {
             {selectedMonth !== currentMonthISO && (
               <button
                 onClick={() => setSelectedMonth(currentMonthISO)}
-                className="text-xs text-brand hover:underline font-semibold"
+                className="text-xs text-brand hover:underline font-medium"
               >
-                Current Month
+                Current month
               </button>
             )}
             <a
               href={`/api/export/attendance?from=${selectedMonth}-01&to=${selectedMonth}-${new Date(
                 Date.UTC(yearNum, monthNum, 0)
               ).getUTCDate()}`}
-              className="btn-secondary text-xs flex items-center gap-1.5"
+              className="btn-secondary text-xs"
               download
             >
-              <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
+              <IconDownload size={14} className="text-brand" />
               <span>Export Excel</span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* Quick Color Legend & View Mode Toggle */}
-      <div className="card !p-3 sm:!p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Color Legend */}
+      {/* Legend & View Mode Switcher */}
+      <div className="panel !p-3 sm:!p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap text-xs">
-          <span className="font-semibold text-gray-500 uppercase tracking-wider text-[11px]">Legend:</span>
+          <span className="font-medium text-ink-muted">Legend:</span>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-green-100 border border-green-300" />
-            <span className="font-medium text-gray-700">Present (P)</span>
+            <span className="w-3 h-3 rounded bg-emerald-100 border border-emerald-300" />
+            <span className="text-ink">Present (P)</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-amber-100 border border-amber-300" />
-            <span className="font-medium text-gray-700">Late (L)</span>
+            <span className="text-ink">Late (L)</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-red-100 border border-red-300" />
-            <span className="font-medium text-gray-700">Absent (A)</span>
+            <span className="text-ink">Absent (A)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-purple-100 border border-purple-300" />
-            <span className="font-medium text-gray-700">Excused (E)</span>
+            <span className="w-3 h-3 rounded bg-slate-200 border border-slate-300" />
+            <span className="text-ink">Excused (E)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-gray-100 border border-gray-300" />
-            <span className="font-bold text-gray-700">Off Day (Grey)</span>
+            <span className="w-3 h-3 rounded bg-slate-100 border border-line-strong" />
+            <span className="text-ink-muted">Off day</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-red-600 text-white text-[8px] flex items-center justify-center font-bold">
-              !
-            </span>
-            <span className="font-medium text-gray-700">Infraction</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-red-700" />
+            <span className="text-ink">Infraction</span>
           </div>
         </div>
 
-        {/* View Switcher */}
-        <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg shrink-0 self-start sm:self-auto overflow-x-auto max-w-full no-scrollbar">
+        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-line shrink-0 self-start sm:self-auto overflow-x-auto max-w-full no-scrollbar">
           <button
             type="button"
             onClick={() => setViewMode("grid")}
-            className={`px-3 py-1 text-xs font-semibold rounded-md transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
               viewMode === "grid"
-                ? "bg-white text-brand shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
+                ? "bg-surface text-ink border border-line"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
-            📊 Month Grid
+            <IconDashboard size={13} />
+            <span>Month grid</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode("calendar")}
-            className={`px-3 py-1 text-xs font-semibold rounded-md transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
               viewMode === "calendar"
-                ? "bg-white text-brand shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
+                ? "bg-surface text-ink border border-line"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
-            🗓️ Calendar View
+            <IconCalendar size={13} />
+            <span>Calendar</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode("deductions")}
-            className={`px-3 py-1 text-xs font-semibold rounded-md transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
               viewMode === "deductions"
-                ? "bg-white text-brand shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
+                ? "bg-surface text-ink border border-line"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
-            💰 Deductions ({itemized.length})
+            <IconReceipt size={13} />
+            <span className="num">Deductions ({itemized.length})</span>
           </button>
         </div>
       </div>
@@ -379,16 +373,16 @@ export default function MonthSummaryPage() {
           </div>
 
           {/* Month Attendance Matrix Table */}
-          <div className="card overflow-x-auto !p-0 border border-gray-200 shadow-sm rounded-xl">
+          <div className="panel overflow-x-auto !p-0">
             <div className="min-w-full inline-block align-middle">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200">
+                  <tr className="bg-slate-50 border-b border-line">
                     {/* Sticky Name column */}
-                    <th className="sticky left-0 z-30 bg-gray-50 py-3 px-3 text-left font-bold text-gray-700 min-w-[160px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
+                    <th className="sticky left-0 z-30 bg-slate-50 py-2.5 px-3 text-left font-semibold text-ink-muted min-w-[160px] border-r border-line">
                       Employee
                     </th>
-                    <th className="py-3 px-2 text-left font-semibold text-gray-500 min-w-[90px]">
+                    <th className="py-2.5 px-2 text-left font-semibold text-ink-muted min-w-[90px]">
                       Role
                     </th>
 
@@ -399,37 +393,37 @@ export default function MonthSummaryPage() {
                       return (
                         <th
                           key={d.date}
-                          className={`py-2 px-1 text-center font-medium min-w-[42px] max-w-[46px] border-l border-gray-100 ${
+                          className={`py-2 px-1 text-center font-medium min-w-[42px] max-w-[46px] border-l border-line/70 ${
                             isToday
-                              ? "bg-blue-50 text-brand font-bold ring-1 ring-brand"
+                              ? "bg-brand-soft text-brand font-semibold ring-1 ring-inset ring-brand/40"
                               : isWeekend
-                              ? "bg-gray-100/60 text-gray-500"
-                              : "text-gray-700"
+                              ? "bg-slate-100/70 text-ink-subtle"
+                              : "text-ink"
                           }`}
                         >
-                          <div className="text-[10px] uppercase">{d.dayLabel}</div>
-                          <div className="text-xs font-bold">{d.dayNum}</div>
+                          <div className="text-[10px] font-medium text-ink-muted">{d.dayLabel}</div>
+                          <div className="text-xs font-mono num font-semibold">{d.dayNum}</div>
                         </th>
                       );
                     })}
 
                     {/* Summary Totals at end of row */}
-                    <th className="py-3 px-2 text-center font-semibold text-emerald-800 bg-emerald-50/50 min-w-[45px] border-l border-gray-200">
+                    <th className="py-2.5 px-2 text-center font-semibold text-emerald-800 bg-emerald-50/50 min-w-[42px] border-l border-line">
                       P
                     </th>
-                    <th className="py-3 px-2 text-center font-semibold text-amber-800 bg-amber-50/50 min-w-[45px]">
+                    <th className="py-2.5 px-2 text-center font-semibold text-amber-800 bg-amber-50/50 min-w-[42px]">
                       L
                     </th>
-                    <th className="py-3 px-2 text-center font-semibold text-rose-800 bg-rose-50/50 min-w-[45px]">
+                    <th className="py-2.5 px-2 text-center font-semibold text-red-800 bg-red-50/50 min-w-[42px]">
                       A
                     </th>
-                    <th className="py-3 px-2 text-center font-semibold text-purple-800 bg-purple-50/50 min-w-[45px]">
+                    <th className="py-2.5 px-2 text-center font-semibold text-slate-700 bg-slate-100/70 min-w-[42px]">
                       E
                     </th>
-                    <th className="py-3 px-2 text-center font-semibold text-gray-600 bg-gray-100/60 min-w-[45px]">
+                    <th className="py-2.5 px-2 text-center font-semibold text-ink-muted bg-slate-100/40 min-w-[42px]">
                       Off
                     </th>
-                    <th className="py-3 px-3 text-right font-bold text-gray-800 min-w-[95px] border-l border-gray-200">
+                    <th className="py-2.5 px-3 text-right font-semibold text-ink min-w-[96px] border-l border-line">
                       Deductions
                     </th>
                   </tr>
@@ -519,25 +513,24 @@ export default function MonthSummaryPage() {
                         let text = "—";
 
                         if (day.status === "OFF") {
-                          // Off days marked in grey
-                          bgClass = "bg-gray-100/90 text-gray-400";
-                          badgeClass = "bg-gray-200/90 text-gray-500 border border-gray-300";
+                          bgClass = "bg-slate-100/70 text-slate-400";
+                          badgeClass = "bg-slate-100 text-slate-500 border border-line";
                           text = "Off";
                         } else if (day.status === "PRESENT") {
-                          bgClass = "bg-green-50 text-green-800";
-                          badgeClass = "bg-green-100 text-green-800 border border-green-300";
+                          bgClass = "bg-emerald-50/40 text-emerald-900";
+                          badgeClass = "bg-emerald-100/80 text-emerald-900 border border-emerald-200";
                           text = "P";
                         } else if (day.status === "LATE") {
-                          bgClass = "bg-amber-50 text-amber-800";
-                          badgeClass = "bg-amber-100 text-amber-800 border border-amber-300";
+                          bgClass = "bg-amber-50/50 text-amber-900";
+                          badgeClass = "bg-amber-100/80 text-amber-900 border border-amber-200";
                           text = "L";
                         } else if (day.status === "ABSENT") {
-                          bgClass = "bg-red-50 text-red-800";
-                          badgeClass = "bg-red-100 text-red-800 border border-red-300";
+                          bgClass = "bg-red-50/50 text-red-900";
+                          badgeClass = "bg-red-100/80 text-red-900 border border-red-200";
                           text = "A";
                         } else if (day.status === "EXCUSED") {
-                          bgClass = "bg-purple-50 text-purple-800";
-                          badgeClass = "bg-purple-100 text-purple-800 border border-purple-300";
+                          bgClass = "bg-slate-100/70 text-slate-800";
+                          badgeClass = "bg-slate-200/80 text-slate-800 border border-slate-300";
                           text = "E";
                         }
 
@@ -552,8 +545,8 @@ export default function MonthSummaryPage() {
                                 day,
                               })
                             }
-                            className={`p-1 text-center border-l border-gray-100 cursor-pointer transition hover:opacity-80 relative ${bgClass} ${
-                              isToday ? "ring-1 ring-blue-300" : ""
+                            className={`p-1 text-center border-l border-line/60 cursor-pointer hover:opacity-85 relative ${bgClass} ${
+                              isToday ? "ring-1 ring-inset ring-brand/50" : ""
                             }`}
                             title={`${emp.name} (${day.date}): ${
                               day.status === "OFF"
@@ -584,28 +577,28 @@ export default function MonthSummaryPage() {
                       })}
 
                       {/* Totals at end */}
-                      <td className="py-2 px-2 text-center font-bold text-emerald-800 bg-emerald-50/30 border-l border-gray-200">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-emerald-800 bg-emerald-50/30 border-l border-line">
                         {emp.present}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-amber-800 bg-amber-50/30">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-amber-800 bg-amber-50/30">
                         {emp.late}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-rose-800 bg-rose-50/30">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-red-800 bg-red-50/30">
                         {emp.absent}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-purple-800 bg-purple-50/30">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-slate-700 bg-slate-100/50">
                         {emp.excused}
                       </td>
-                      <td className="py-2 px-2 text-center text-gray-500 bg-gray-100/40">
+                      <td className="py-2 px-2 text-center font-mono num text-ink-muted bg-slate-50/60">
                         {emp.days ? emp.days.filter((d) => d.status === "OFF").length : emp.offDay}
                       </td>
-                      <td className="py-2 px-3 text-right font-bold text-gray-900 border-l border-gray-200 whitespace-nowrap">
+                      <td className="py-2 px-3 text-right font-mono num font-semibold border-l border-line whitespace-nowrap">
                         {emp.totalDeductions > 0 ? (
-                          <span className="text-red-600 font-extrabold">
+                          <span className="text-red-700">
                             {formatCurrency(emp.totalDeductions)}
                           </span>
                         ) : (
-                          <span className="text-gray-400">₦0</span>
+                          <span className="text-ink-subtle">₦0</span>
                         )}
                       </td>
                     </tr>
@@ -628,25 +621,25 @@ export default function MonthSummaryPage() {
                           —
                         </td>
                       ))}
-                      <td className="py-2 px-2 text-center font-bold text-emerald-800 bg-emerald-50/50 border-l border-gray-200">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-emerald-800 bg-emerald-50/50 border-l border-line">
                         {filteredEmployees.reduce((sum, e) => sum + e.present, 0)}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-amber-800 bg-amber-50/50">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-amber-800 bg-amber-50/50">
                         {filteredEmployees.reduce((sum, e) => sum + e.late, 0)}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-rose-800 bg-rose-50/50">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-red-800 bg-red-50/50">
                         {filteredEmployees.reduce((sum, e) => sum + e.absent, 0)}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-purple-800 bg-purple-50/50">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-slate-700 bg-slate-100/70">
                         {filteredEmployees.reduce((sum, e) => sum + e.excused, 0)}
                       </td>
-                      <td className="py-2 px-2 text-center font-bold text-gray-600 bg-gray-100/70">
+                      <td className="py-2 px-2 text-center font-mono num font-semibold text-ink-muted bg-slate-100/50">
                         {filteredEmployees.reduce(
                           (sum, e) => sum + (e.days ? e.days.filter((d) => d.status === "OFF").length : e.offDay),
                           0
                         )}
                       </td>
-                      <td className="py-2 px-3 text-right font-extrabold text-gray-900 border-l border-gray-200 whitespace-nowrap">
+                      <td className="py-2 px-3 text-right font-mono num font-semibold text-ink border-l border-line whitespace-nowrap">
                         {formatCurrency(filteredEmployees.reduce((sum, e) => sum + e.totalDeductions, 0))}
                       </td>
                     </tr>
@@ -660,8 +653,8 @@ export default function MonthSummaryPage() {
 
       {/* VIEW 2: TEAM MONTHLY CALENDAR VIEW (Sun - Sat 7 Columns) */}
       {viewMode === "calendar" && (
-        <div className="space-y-4 animate-in fade-in duration-150">
-          <div className="card !p-0 overflow-hidden border border-gray-200 rounded-2xl shadow-sm bg-white">
+        <div className="space-y-4">
+          <div className="panel !p-0 overflow-hidden">
             {/* Weekdays header */}
             <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50 text-center py-2.5 text-xs font-bold text-gray-700">
               {WEEKDAY_NAMES.map((w, idx) => (
@@ -751,10 +744,10 @@ export default function MonthSummaryPage() {
                         </div>
                       )}
                       {excused > 0 && (
-                        <div className="flex items-center justify-between text-[10px] sm:text-[11px] px-1 sm:px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200">
+                        <div className="flex items-center justify-between text-[10px] sm:text-[11px] px-1 sm:px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-300">
                           <span className="hidden sm:inline">Excused</span>
-                          <span className="sm:hidden font-bold">E</span>
-                          <span className="font-bold">{excused}</span>
+                          <span className="sm:hidden font-semibold">E</span>
+                          <span className="font-mono num font-semibold">{excused}</span>
                         </div>
                       )}
                     </div>
@@ -823,10 +816,10 @@ export default function MonthSummaryPage() {
                   <tr
                     key={d.id}
                     onClick={() => router.push(targetUrl)}
-                    className="hover:bg-blue-50/70 cursor-pointer transition group"
+                    className="hover:bg-slate-50 cursor-pointer group"
                     title={linkTitle}
                   >
-                    <td className="whitespace-nowrap font-medium text-gray-900">
+                    <td className="whitespace-nowrap font-medium text-ink">
                       {new Date(`${d.date}T00:00:00Z`).toLocaleDateString(undefined, {
                         weekday: "short",
                         month: "short",
@@ -834,39 +827,34 @@ export default function MonthSummaryPage() {
                         timeZone: "UTC",
                       })}
                     </td>
-                    <td className="font-semibold text-gray-900 group-hover:text-brand transition-colors">
+                    <td className="font-medium text-ink group-hover:text-brand transition-colors">
                       {d.employeeName}
                     </td>
-                    <td className="text-gray-500">{d.role}</td>
+                    <td className="text-ink-muted">{d.role}</td>
                     <td>
                       <span
-                        className={`text-xs rounded-full px-2 py-0.5 font-medium ${
+                        className={`text-xs rounded px-2 py-0.5 font-medium ${
                           d.category === "LATE"
-                            ? "bg-amber-100 text-amber-800"
+                            ? "bg-amber-50 text-amber-800 border border-amber-200"
                             : d.category === "ABSENT"
-                            ? "bg-rose-100 text-rose-800 font-bold"
-                            : "bg-purple-100 text-purple-800"
+                            ? "bg-red-50 text-red-800 border border-red-200 font-semibold"
+                            : "bg-slate-100 text-slate-800 border border-slate-300"
                         }`}
                       >
                         {d.label}
                       </span>
                     </td>
-                    <td className="text-gray-600 text-xs">{d.description || "—"}</td>
-                    <td className="text-right font-bold text-red-600 whitespace-nowrap">
+                    <td className="text-ink-muted text-xs">{d.description || "—"}</td>
+                    <td className="text-right font-mono num font-semibold text-red-700 whitespace-nowrap">
                       {formatCurrency(d.amount)}
                     </td>
                     <td className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <Link
                         href={targetUrl}
-                        className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md transition border shadow-2xs ${
-                          isInfraction
-                            ? "bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200"
-                            : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
-                        }`}
+                        className="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded border border-line-strong bg-surface text-ink hover:border-brand hover:text-brand transition-colors"
                         title={linkTitle}
                       >
-                        <span>{isInfraction ? "Infraction Record" : "Attendance Mark"}</span>
-                        <span>&rarr;</span>
+                        {isInfraction ? "Open infraction" : "Open attendance"}
                       </Link>
                     </td>
                   </tr>
@@ -880,25 +868,26 @@ export default function MonthSummaryPage() {
       {/* Day Cell Click Inspector Modal */}
       {selectedCell && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setSelectedCell(null)} />
-          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm p-4 space-y-3 animate-in fade-in zoom-in-95 duration-100">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+          <div className="absolute inset-0 bg-slate-950/50" onClick={() => setSelectedCell(null)} />
+          <div className="relative bg-surface border border-line rounded-md shadow-lg w-full max-w-sm p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
               <div>
-                <p className="font-bold text-gray-900 text-sm">{selectedCell.employeeName}</p>
-                <p className="text-xs text-gray-500">{selectedCell.role}</p>
+                <p className="font-semibold text-ink text-sm">{selectedCell.employeeName}</p>
+                <p className="text-xs text-ink-muted">{selectedCell.role}</p>
               </div>
               <button
                 onClick={() => setSelectedCell(null)}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                className="text-ink-muted hover:text-ink p-1 rounded"
+                aria-label="Close"
               >
-                &times;
+                <IconX size={16} />
               </button>
             </div>
 
-            <div className="space-y-1.5 text-xs">
+            <div className="space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-gray-500">Date:</span>
-                <span className="font-semibold text-gray-800">
+                <span className="text-ink-muted">Date</span>
+                <span className="font-medium text-ink">
                   {new Date(`${selectedCell.day.date}T00:00:00Z`).toLocaleDateString("en-US", {
                     weekday: "long",
                     month: "long",
@@ -910,38 +899,38 @@ export default function MonthSummaryPage() {
               </div>
 
               <div className="flex justify-between items-center">
-                <span className="text-gray-500">Status:</span>
+                <span className="text-ink-muted">Status</span>
                 <span
-                  className={`px-2 py-0.5 rounded font-bold ${
+                  className={`px-2 py-0.5 rounded font-semibold ${
                     selectedCell.day.status === "OFF"
-                      ? "bg-gray-100 text-gray-600 border border-gray-300"
+                      ? "bg-slate-100 text-ink-muted border border-line"
                       : selectedCell.day.status === "PRESENT"
-                      ? "bg-green-100 text-green-800"
+                      ? "bg-emerald-100 text-emerald-900"
                       : selectedCell.day.status === "LATE"
-                      ? "bg-amber-100 text-amber-800"
+                      ? "bg-amber-100 text-amber-900"
                       : selectedCell.day.status === "ABSENT"
-                      ? "bg-red-100 text-red-800"
+                      ? "bg-red-100 text-red-900"
                       : selectedCell.day.status === "EXCUSED"
-                      ? "bg-purple-100 text-purple-800"
-                      : "text-gray-400"
+                      ? "bg-slate-200 text-slate-800"
+                      : "text-ink-subtle"
                   }`}
                 >
                   {selectedCell.day.status === "OFF"
-                    ? "Off Day"
+                    ? "Off day"
                     : selectedCell.day.status ?? "Unset"}
                 </span>
               </div>
 
               {selectedCell.day.note && (
-                <div className="bg-gray-50 p-2 rounded text-gray-600 italic">
+                <div className="bg-slate-50 border border-line p-2 rounded text-ink-muted">
                   Note: &ldquo;{selectedCell.day.note}&rdquo;
                 </div>
               )}
 
               {selectedCell.day.infractionAmount > 0 && (
-                <div className="bg-red-50 p-2 rounded text-red-700 font-semibold flex justify-between">
-                  <span>Infraction Penalty:</span>
-                  <span>{formatCurrency(selectedCell.day.infractionAmount)}</span>
+                <div className="bg-red-50 border border-red-200 p-2 rounded text-red-800 font-medium flex justify-between">
+                  <span>Infraction penalty</span>
+                  <span className="font-mono num font-semibold">{formatCurrency(selectedCell.day.infractionAmount)}</span>
                 </div>
               )}
             </div>
@@ -950,20 +939,18 @@ export default function MonthSummaryPage() {
               {(selectedCell.day.status === "LATE" || selectedCell.day.status === "ABSENT") && (
                 <Link
                   href={`/admin/attendance?date=${selectedCell.day.date}&employeeId=${selectedCell.employeeId}`}
-                  className="btn-primary w-full text-xs text-center flex items-center justify-center gap-1.5 py-1.5"
+                  className="btn-primary w-full text-xs py-1.5"
                 >
-                  <span>View Attendance Mark</span>
-                  <span>&rarr;</span>
+                  Open attendance record
                 </Link>
               )}
 
               {selectedCell.day.infractionAmount > 0 && (
                 <Link
                   href={`/admin/infractions?date=${selectedCell.day.date}&employeeId=${selectedCell.employeeId}`}
-                  className="btn-secondary w-full text-xs text-center flex items-center justify-center gap-1.5 py-1.5 text-purple-700 border-purple-200 hover:bg-purple-50"
+                  className="btn-secondary w-full text-xs py-1.5"
                 >
-                  <span>View Infraction Record</span>
-                  <span>&rarr;</span>
+                  Open infraction record
                 </Link>
               )}
 

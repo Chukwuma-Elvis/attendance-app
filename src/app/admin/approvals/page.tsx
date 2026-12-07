@@ -16,11 +16,12 @@ type Change = {
 function StatusBadge({ status }: { status: Change["status"] }) {
   const styles =
     status === "PENDING"
-      ? "bg-yellow-100 text-yellow-700"
+      ? "bg-amber-50 text-amber-800 border border-amber-200"
       : status === "APPROVED"
-      ? "bg-green-100 text-green-700"
-      : "bg-red-100 text-red-700";
-  return <span className={`text-xs rounded-full px-2 py-1 ${styles}`}>{status}</span>;
+      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+      : "bg-red-50 text-red-800 border border-red-200";
+  const label = status.charAt(0) + status.slice(1).toLowerCase();
+  return <span className={`inline-block text-xs font-medium rounded px-2 py-0.5 ${styles}`}>{label}</span>;
 }
 
 export default function ApprovalsPage() {
@@ -61,109 +62,120 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Approvals</h1>
-        <p className="text-sm text-gray-500 mt-1">
+      <header className="pb-4 border-b border-line">
+        <h1 className="page-title">Approvals</h1>
+        <p className="page-subtitle">
           {role === "OWNER"
-            ? "Changes submitted by the assistant account (deductions) and employee biometric device reset requests wait here until you approve or reject them."
-            : "Your submitted changes that lead to a cash deduction wait here until the owner approves or rejects them."}
+            ? "Assistant-submitted deduction changes and employee biometric reset requests awaiting review."
+            : "Submitted changes that affect deductions wait here for manager approval."}
         </p>
-      </div>
+      </header>
 
-      {loading && <div className="card text-center text-gray-400 py-6">Loading...</div>}
+      {loading && <div className="panel text-center text-ink-muted py-6 text-sm">Loading...</div>}
 
-      <div className="card overflow-x-auto">
-        <h2 className="font-semibold mb-4">Pending ({pending.length})</h2>
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Summary</th>
-              <th>Requested By</th>
-              <th>Submitted</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {!loading && pending.length === 0 && (
+      <section className="panel !p-0 overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-line flex items-center justify-between">
+          <h2 className="section-title">Pending review</h2>
+          <span className="text-xs font-mono num text-ink-muted">{pending.length} open</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={4} className="text-center text-gray-400 py-6">
-                  Nothing pending.
-                </td>
+                <th>Summary</th>
+                <th>Requested by</th>
+                <th>Submitted</th>
+                <th>Actions</th>
               </tr>
-            )}
-            {pending.map((c) => (
-              <tr key={c.id}>
-                <td>{c.summary}</td>
-                <td>{c.requestedBy}</td>
-                <td>{new Date(c.createdAt).toLocaleString()}</td>
-                <td>
-                  <div className="flex gap-2">
-                    {role === "OWNER" ? (
-                      <>
+            </thead>
+            <tbody>
+              {!loading && pending.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="text-center text-ink-muted py-6">
+                    No pending requests.
+                  </td>
+                </tr>
+              )}
+              {pending.map((c) => (
+                <tr key={c.id}>
+                  <td className="font-medium text-ink">{c.summary}</td>
+                  <td className="text-ink-muted">{c.requestedBy}</td>
+                  <td className="font-mono num text-xs text-ink-muted whitespace-nowrap">
+                    {new Date(c.createdAt).toLocaleString()}
+                  </td>
+                  <td>
+                    <div className="flex gap-2">
+                      {role === "OWNER" ? (
+                        <>
+                          <button
+                            className="btn-primary text-xs py-1 px-2.5"
+                            disabled={actingId === c.id}
+                            onClick={() => act(c.id, "approve")}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            className="btn-secondary text-xs py-1 px-2.5"
+                            disabled={actingId === c.id}
+                            onClick={() => act(c.id, "reject")}
+                          >
+                            Reject
+                          </button>
+                        </>
+                      ) : (
                         <button
-                          className="btn-primary text-xs"
+                          className="btn-secondary text-xs py-1 px-2.5"
                           disabled={actingId === c.id}
-                          onClick={() => act(c.id, "approve")}
+                          onClick={() => act(c.id, "cancel")}
                         >
-                          Approve
+                          Cancel request
                         </button>
-                        <button
-                          className="btn-secondary text-xs"
-                          disabled={actingId === c.id}
-                          onClick={() => act(c.id, "reject")}
-                        >
-                          Reject
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        className="text-xs rounded-lg px-2.5 py-1 font-medium text-gray-500 hover:bg-gray-100 border border-gray-200"
-                        disabled={actingId === c.id}
-                        onClick={() => act(c.id, "cancel")}
-                      >
-                        Cancel Request
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      <div className="card overflow-x-auto">
-        <h2 className="font-semibold mb-4">History</h2>
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Summary</th>
-              <th>Requested By</th>
-              <th>Status</th>
-              <th>Resolved By</th>
-            </tr>
-          </thead>
-          <tbody>
-            {!loading && resolved.length === 0 && (
+      <section className="panel !p-0 overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-line">
+          <h2 className="section-title">History</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={4} className="text-center text-gray-400 py-6">
-                  No resolved requests yet.
-                </td>
+                <th>Summary</th>
+                <th>Requested by</th>
+                <th>Status</th>
+                <th>Resolved by</th>
               </tr>
-            )}
-            {resolved.map((c) => (
-              <tr key={c.id}>
-                <td>{c.summary}</td>
-                <td>{c.requestedBy}</td>
-                <td>
-                  <StatusBadge status={c.status} />
-                </td>
-                <td>{c.resolvedBy ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {!loading && resolved.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="text-center text-ink-muted py-6">
+                    No resolved requests yet.
+                  </td>
+                </tr>
+              )}
+              {resolved.map((c) => (
+                <tr key={c.id}>
+                  <td className="text-ink">{c.summary}</td>
+                  <td className="text-ink-muted">{c.requestedBy}</td>
+                  <td>
+                    <StatusBadge status={c.status} />
+                  </td>
+                  <td className="text-ink-muted">{c.resolvedBy ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

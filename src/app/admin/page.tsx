@@ -79,62 +79,88 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-gray-500">{session.departmentName}</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Active Employees" value={employeeCount.toString()} />
-        <div className="card">
-          <p className="text-xs uppercase tracking-wide text-gray-500 mb-2">This Month</p>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xl font-bold">{totalAbsences}</p>
-              <p className="text-xs text-gray-500">Absences</p>
-            </div>
-            <div>
-              <p className="text-xl font-bold">{totalLate}</p>
-              <p className="text-xs text-gray-500">Lateness</p>
-            </div>
-            <div>
-              <p className="text-xl font-bold">{totalInfractions}</p>
-              <p className="text-xs text-gray-500">Infractions</p>
-            </div>
-          </div>
+      <header className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-line">
+        <div>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-subtitle">{session.departmentName}</p>
         </div>
-        <StatCard label="Total Deductions (This Month)" value={formatCurrency(totalDeductions)} highlight />
-      </div>
+        <p className="text-xs font-mono num text-ink-muted">
+          {now.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+        </p>
+      </header>
 
-      <div className="card">
-        <h2 className="font-semibold mb-4">Top 5 by Deduction Amount (This Month)</h2>
+      <section aria-label="Monthly summary" className="metric-strip grid-cols-2 lg:grid-cols-5">
+        <MetricCell label="Active employees" value={employeeCount.toString()} />
+        <MetricCell label="Absences (month)" value={totalAbsences.toString()} />
+        <MetricCell label="Lateness (month)" value={totalLate.toString()} />
+        <MetricCell label="Infractions (month)" value={totalInfractions.toString()} />
+        <MetricCell
+          label="Total deductions"
+          value={formatCurrency(totalDeductions)}
+          accent
+          className="col-span-2 lg:col-span-1"
+        />
+      </section>
+
+      <section className="panel !p-0 overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-line flex items-center justify-between">
+          <h2 className="section-title">Top deductions this month</h2>
+          <span className="text-xs text-ink-muted num">{topDeductions.length} of 5 shown</span>
+        </div>
         {topDeductions.length === 0 ? (
-          <p className="text-sm text-gray-400">No deductions this month.</p>
+          <p className="px-4 sm:px-5 py-6 text-sm text-ink-muted">No deductions recorded this month.</p>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {topDeductions.map((b) => (
-              <div
-                key={b.employeeId}
-                className="flex items-center gap-2 rounded-full bg-red-50 border border-red-100 px-4 py-2"
-              >
-                <span className="text-sm font-medium text-gray-800">{b.name}</span>
-                <span className="text-sm font-semibold text-red-600">{formatCurrency(b.totalDeduction)}</span>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th className="w-12">#</th>
+                  <th>Employee</th>
+                  <th className="text-right">Absences</th>
+                  <th className="text-right">Late</th>
+                  <th className="text-right">Total deduction</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topDeductions.map((b, idx) => (
+                  <tr key={b.employeeId}>
+                    <td className="font-mono num text-xs text-ink-muted">{idx + 1}</td>
+                    <td className="font-medium text-ink">{b.name}</td>
+                    <td className="text-right font-mono num text-ink-muted">{b.absent}</td>
+                    <td className="text-right font-mono num text-ink-muted">{b.late}</td>
+                    <td className="text-right font-mono num font-semibold text-red-700">
+                      {formatCurrency(b.totalDeduction)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-      </div>
+      </section>
 
       <WeeklyAttendanceTable rows={weekRows} weekDayLabels={weekDayLabels} />
     </div>
   );
 }
 
-function StatCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function MetricCell({
+  label,
+  value,
+  accent,
+  className = "",
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+  className?: string;
+}) {
   return (
-    <div className={`card ${highlight ? "border-brand" : ""}`}>
-      <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-      <p className={`text-2xl font-bold mt-1 ${highlight ? "text-brand" : ""}`}>{value}</p>
+    <div className={`px-4 py-3.5 ${className}`}>
+      <p className="text-xs font-medium text-ink-muted">{label}</p>
+      <p className={`text-xl sm:text-2xl font-semibold font-mono num mt-1 ${accent ? "text-brand" : "text-ink"}`}>
+        {value}
+      </p>
     </div>
   );
 }

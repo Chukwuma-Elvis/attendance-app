@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import { IconClock, IconMapPin, IconMoon, IconReceipt } from "@/components/ui/Icons";
 import { isOvernightDepartment } from "@/lib/geo";
 
 type Rule = { id: string; key: string; label: string; amount: number };
@@ -180,32 +181,32 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Department Settings</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Configure workplace GPS location, daily check-in windows, and automated penalty deductions for{" "}
-          <span className="font-semibold text-brand">{deptSettings?.name || "your team"}</span>.
+      <header className="pb-4 border-b border-line">
+        <h1 className="page-title">Venue &amp; Settings</h1>
+        <p className="page-subtitle">
+          Configure workplace GPS radius, daily shift windows, and automated penalty deductions for{" "}
+          <span className="font-medium text-ink">{deptSettings?.name || "your department"}</span>.
         </p>
-      </div>
+      </header>
 
       {/* SECTION 1: WORKPLACE VENUE & SHIFTS */}
-      <div className="card space-y-6">
-        <div className="border-b border-gray-100 pb-3">
-          <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <span>📍</span>
-            <span>Workplace Venue & Geofencing (Mobile Check-In)</span>
+      <div className="panel space-y-6">
+        <div className="border-b border-line pb-3">
+          <h2 className="section-title flex items-center gap-2">
+            <IconMapPin size={16} className="text-brand" />
+            <span>Workplace venue and geofencing</span>
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Employees must be physically within this GPS radius when checking in or checking out with their phones.
+          <p className="text-xs text-ink-muted mt-0.5">
+            Employees must be within this GPS radius when checking in or out on mobile.
           </p>
         </div>
 
         {deptMessage && (
           <div
-            className={`p-3 rounded-xl text-xs font-medium ${
+            className={`p-3 rounded text-xs font-medium border ${
               deptMessage.error
-                ? "bg-red-50 text-red-700 border border-red-200"
-                : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                ? "bg-red-50 text-red-800 border-red-200"
+                : "bg-emerald-50 text-emerald-900 border-emerald-200"
             }`}
           >
             {deptMessage.text}
@@ -253,9 +254,10 @@ export default function SettingsPage() {
                   type="button"
                   onClick={detectCurrentGps}
                   disabled={detectingGps}
-                  className="text-[11px] text-brand hover:underline font-semibold flex items-center gap-1"
+                  className="text-xs text-brand hover:underline font-medium inline-flex items-center gap-1"
                 >
-                  {detectingGps ? "Detecting GPS..." : "📍 Use My Location"}
+                  <IconMapPin size={13} />
+                  <span>{detectingGps ? "Detecting GPS..." : "Use current location"}</span>
                 </button>
               </div>
               <input
@@ -323,31 +325,32 @@ export default function SettingsPage() {
           </div>
 
           {/* SECTION 2: SHIFT TIMINGS */}
-          <div className="pt-4 border-t border-gray-100 space-y-4">
+          <div className="pt-4 border-t border-line space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-gray-800 flex items-center gap-1.5">
-                  <span>⏰</span>
-                  <span>Check-In & Check-Out Shift Windows</span>
+                <h3 className="section-title flex items-center gap-1.5">
+                  <IconClock size={15} className="text-brand" />
+                  <span>Check-in and check-out windows</span>
                 </h3>
-                <p className="text-xs text-gray-500">
-                  Check-ins after the <strong>On-Time Cutoff</strong> are automatically marked as <strong>LATE</strong> and deduct the late penalty.
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Check-ins after the on-time cutoff are marked late and apply the late deduction.
                 </p>
               </div>
               {isOvernight && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200 self-start sm:self-auto">
-                  <span>🌙</span> Overnight Shift Active
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-slate-100 text-ink border border-line-strong self-start sm:self-auto">
+                  <IconMoon size={13} className="text-brand" />
+                  <span>Overnight shift</span>
                 </span>
               )}
             </div>
 
             {isOvernight && (
-              <div className="bg-purple-50/70 border border-purple-200 rounded-xl p-3 text-xs text-purple-950 flex items-start gap-2.5">
-                <span className="text-base shrink-0">🌙</span>
+              <div className="bg-slate-50 border border-line rounded p-3 text-xs text-ink flex items-start gap-2.5">
+                <IconMoon size={15} className="text-brand mt-0.5" />
                 <div className="space-y-0.5">
-                  <p className="font-bold text-purple-900">Overnight Shift (Crosses Midnight)</p>
-                  <p className="text-[11px] text-purple-700 leading-relaxed">
-                    Check-out occurs in the early morning of the following calendar day. The system will automatically map next-morning check-outs back to the shift date on which staff arrived.
+                  <p className="font-semibold">Overnight shift (crosses midnight)</p>
+                  <p className="text-[11px] text-ink-muted leading-relaxed">
+                    Next-morning check-outs are mapped back to the shift date on which employees arrived.
                   </p>
                 </div>
               </div>
@@ -419,8 +422,8 @@ export default function SettingsPage() {
                     )
                   }
                 />
-                <span className="text-[10px] text-gray-400">
-                  {isOvernight ? "Earliest departure (Next Morning 🌙)" : "Earliest allowed departure"}
+                <span className="text-[11px] text-ink-muted">
+                  {isOvernight ? "Earliest departure (next morning)" : "Earliest allowed departure"}
                 </span>
               </div>
 
@@ -438,8 +441,8 @@ export default function SettingsPage() {
                     )
                   }
                 />
-                <span className="text-[10px] text-gray-400">
-                  {isOvernight ? "Latest departure (Next Morning 🌙)" : "Latest departure check-out"}
+                <span className="text-[11px] text-ink-muted">
+                  {isOvernight ? "Latest departure (next morning)" : "Latest departure check-out"}
                 </span>
               </div>
             </div>
@@ -454,14 +457,14 @@ export default function SettingsPage() {
       </div>
 
       {/* SECTION 3: PENALTY DEDUCTIONS */}
-      <div className="card space-y-4">
+      <div className="panel space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <span>💰</span>
-            <span>Penalty Rules (Automated Deductions)</span>
+          <h2 className="section-title flex items-center gap-2">
+            <IconReceipt size={16} className="text-brand" />
+            <span>Penalty rules</span>
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            These amounts are applied automatically whenever an employee is marked late, absent, or given an infraction.
+          <p className="text-xs text-ink-muted mt-0.5">
+            Applied automatically when an employee is marked late, absent, or issued an infraction.
           </p>
         </div>
 

@@ -230,42 +230,43 @@ export default function EmployeesPage() {
         <div className="card text-center text-gray-400 py-6">No employees match "{search}".</div>
       )}
 
-      <div className="space-y-3">
+      <div className="panel !p-0 divide-y divide-line overflow-hidden">
         {filteredEmployees.map((emp) => (
           <button
             key={emp.id}
             onClick={() => toggleExpanded(emp)}
-            className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 p-3.5 sm:p-4 text-left bg-white rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:bg-gray-100 transition-colors"
+            className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 px-4 py-3 text-left bg-surface hover:bg-slate-50 transition-colors"
           >
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 w-full sm:w-auto">
-              <span className="text-gray-400 text-xs sm:text-sm shrink-0">▸</span>
-              <span className="font-semibold sm:font-medium text-gray-900 truncate">{emp.name}</span>
-              <span className="text-xs sm:text-sm text-gray-500 truncate">({emp.role})</span>
+            <div className="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
+              <span className="font-medium text-ink truncate">{emp.name}</span>
+              <span className="text-xs text-ink-muted truncate">{emp.role}</span>
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:shrink-0 pl-5 sm:pl-0">
+            <div className="flex items-center gap-1.5 flex-wrap sm:shrink-0">
               {emp.biometricResetRequested && (
-                <span className="text-xs bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full border border-amber-300 animate-pulse">
-                  ⏳ Reset Requested
+                <span className="text-[11px] bg-amber-50 text-amber-900 font-medium px-2 py-0.5 rounded border border-amber-200">
+                  Reset requested
                 </span>
               )}
               {emp.biometricResetAllowed && !emp.biometricResetRequested && (
-                <span className="text-xs bg-blue-100 text-blue-700 font-semibold px-2 py-0.5 rounded-full border border-blue-300">
-                  🔓 Reset Allowed
+                <span className="text-[11px] bg-brand-soft text-brand font-medium px-2 py-0.5 rounded border border-brand-border">
+                  Reset allowed
                 </span>
               )}
               {(emp.customCheckInStartTime || emp.customCheckInCutoffTime) && (
-                <span className="text-[11px] bg-purple-50 text-purple-700 font-medium px-2 py-0.5 rounded-full border border-purple-200">
-                  ⏰ {emp.customCheckInStartTime || "Custom"}
+                <span className="text-[11px] font-mono num bg-slate-100 text-ink font-medium px-2 py-0.5 rounded border border-line">
+                  Shift {emp.customCheckInStartTime || "Custom"}
                 </span>
               )}
               {emp.pinCheckInAllowed && emp.hasPinSet && (
-                <span className="text-[11px] bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded-full border border-indigo-200">
-                  🔢 PIN Allowed
+                <span className="text-[11px] bg-slate-100 text-ink-muted font-medium px-2 py-0.5 rounded border border-line">
+                  PIN enabled
                 </span>
               )}
               <span
-                className={`text-xs rounded-full px-2 py-0.5 font-medium ${
-                  emp.active ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-500"
+                className={`text-[11px] rounded px-2 py-0.5 font-medium border ${
+                  emp.active
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : "bg-slate-100 text-ink-muted border-line"
                 }`}
               >
                 {emp.active ? "Active" : "Inactive"}
@@ -277,32 +278,34 @@ export default function EmployeesPage() {
 
       {addOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setAddOpen(false)} />
+          <div className="absolute inset-0 bg-slate-950/50" onClick={() => setAddOpen(false)} />
           <form
             onSubmit={addEmployee}
-            className="relative bg-white rounded-xl shadow-lg w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150"
+            className="relative bg-surface border border-line rounded-md shadow-lg w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain"
           >
-            <div className="flex items-center justify-between gap-3 p-4 border-b border-gray-200">
-              <p className="font-medium">Add Employee</p>
+            <div className="flex items-center justify-between gap-3 p-4 border-b border-line">
+              <p className="font-semibold text-ink text-sm">Add employee</p>
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
                 aria-label="Close"
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none px-1"
+                className="text-ink-muted hover:text-ink text-xl leading-none px-1"
               >
                 &times;
               </button>
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Name</label>
+                <label className="field-label">Name</label>
                 <input autoFocus className="input w-full" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Role</label>
+                <label className="field-label">Role</label>
                 <input className="input w-full" value={role} onChange={(e) => setRole(e.target.value)} />
               </div>
-              <button className="btn-primary w-full" disabled={!name.trim() || !role.trim()}>Add Employee</button>
+              <button className="btn-primary w-full" disabled={!name.trim() || !role.trim()}>
+                Add employee
+              </button>
             </div>
           </form>
         </div>

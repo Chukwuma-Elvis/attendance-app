@@ -484,27 +484,22 @@ export default function InfractionsPage() {
       </div>
 
       {highlightedId && (
-        <div className="bg-purple-50 border border-purple-200 text-purple-900 text-xs px-4 py-3 rounded-xl flex items-center justify-between flex-wrap gap-2 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            <span className="text-base">⚖️</span>
-            <div>
-              <span className="font-bold">Focused Infraction Record:</span>{' '}
-              <span>
-                Highlighting selected infraction record (navigated from Itemized Deductions).
-              </span>
-            </div>
+        <div className="bg-amber-50 border border-amber-200 text-amber-950 text-xs px-4 py-3 rounded-md flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <span className="font-semibold">Focused infraction record:</span>{" "}
+            <span>Highlighting the selected record navigated from itemized deductions.</span>
           </div>
           <div className="flex items-center gap-3">
             <Link
               href="/admin/month-summary?view=deductions"
-              className="text-purple-800 underline hover:text-purple-950 font-semibold"
+              className="text-amber-900 underline hover:text-ink font-medium"
             >
-              &larr; Back to Itemized Deductions
+              Back to itemized deductions
             </Link>
             <button
               onClick={() => setHighlightedId(null)}
-              className="text-purple-600 hover:text-purple-900 font-bold ml-1 text-sm leading-none"
-              title="Dismiss highlight"
+              className="text-amber-700 hover:text-amber-950 font-semibold ml-1 text-sm leading-none"
+              aria-label="Dismiss highlight"
             >
               &times;
             </button>
@@ -551,26 +546,26 @@ export default function InfractionsPage() {
                 <tr
                   key={r.id}
                   id={rowElementId}
-                  className={`transition-colors duration-200 ${
+                  className={`transition-colors ${
                     isHighlighted
-                      ? "bg-purple-100/70 ring-2 ring-inset ring-purple-400 font-medium"
-                      : "hover:bg-gray-50"
+                      ? "bg-amber-50/90 ring-2 ring-inset ring-amber-400 font-medium"
+                      : "hover:bg-slate-50"
                   }`}
                 >
-                  <td className="font-medium">
+                  <td className="font-medium text-ink">
                     <div className="flex items-center gap-2">
                       <span>{r.employeeName}</span>
                       {isHighlighted && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-200 text-purple-900 animate-pulse">
-                          Focused Record
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-200 text-amber-950">
+                          Focused
                         </span>
                       )}
                     </div>
                   </td>
-                <td>{new Date(`${r.date.slice(0, 10)}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC" })}</td>
+                <td className="font-mono num text-xs text-ink-muted">{new Date(`${r.date.slice(0, 10)}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC" })}</td>
                 <td>{typeLabel(r.type)}</td>
-                <td>{r.description || "—"}</td>
-                <td className="font-semibold text-brand">{formatCurrency(r.amount)}</td>
+                <td className="text-ink-muted">{r.description || "—"}</td>
+                <td className="font-mono num font-semibold text-red-700">{formatCurrency(r.amount)}</td>
                 <td>
                   {r.status === "PENDING_CREATE" && (
                     <span className="text-xs rounded-full px-2.5 py-1 bg-yellow-100 text-yellow-800 font-medium">
@@ -669,10 +664,10 @@ export default function InfractionsPage() {
       {/* Edit Infraction Modal */}
       {editingRow && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setEditingRow(null)} />
+          <div className="absolute inset-0 bg-slate-950/50" onClick={() => setEditingRow(null)} />
           <form
             onSubmit={saveEdit}
-            className="relative bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150"
+            className="relative bg-surface border border-line rounded-md shadow-lg w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain"
           >
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <h3 className="font-semibold text-gray-900">Edit Infraction</h3>

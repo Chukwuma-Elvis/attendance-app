@@ -37,21 +37,21 @@ type EmployeeRow = {
 };
 
 const STATUS_CELL_CLASSES: Record<string, string> = {
-  OFF: "bg-gray-100/90 text-gray-400",
-  PRESENT: "bg-green-50 text-green-800",
-  LATE: "bg-amber-50 text-amber-800",
-  ABSENT: "bg-red-50 text-red-800",
-  EXCUSED: "bg-purple-50 text-purple-800",
-  "": "bg-white text-gray-300",
+  OFF: "bg-slate-100/70 text-slate-400",
+  PRESENT: "bg-emerald-50/40 text-emerald-900",
+  LATE: "bg-amber-50/50 text-amber-900",
+  ABSENT: "bg-red-50/50 text-red-900",
+  EXCUSED: "bg-slate-100/70 text-slate-700",
+  "": "bg-surface text-slate-300",
 };
 
 const STATUS_BADGE_CLASSES: Record<string, string> = {
-  OFF: "bg-gray-200/90 text-gray-500 border border-gray-300",
-  PRESENT: "bg-green-100 text-green-800 border border-green-300",
-  LATE: "bg-amber-100 text-amber-800 border border-amber-300",
-  ABSENT: "bg-red-100 text-red-800 border border-red-300",
-  EXCUSED: "bg-purple-100 text-purple-800 border border-purple-300",
-  "": "bg-gray-50 text-gray-400 border border-gray-200",
+  OFF: "bg-slate-100 text-slate-500 border border-line",
+  PRESENT: "bg-emerald-100/80 text-emerald-900 border border-emerald-200",
+  LATE: "bg-amber-100/80 text-amber-900 border border-amber-200",
+  ABSENT: "bg-red-100/80 text-red-900 border border-red-200",
+  EXCUSED: "bg-slate-200/80 text-slate-800 border border-slate-300",
+  "": "bg-slate-50 text-slate-400 border border-line",
 };
 
 function getStatusLabel(status: string | null): string {
@@ -90,58 +90,58 @@ const CalendarGrid = memo(function CalendarGrid({
   }, [employees, roleFilter, sortBy]);
 
   return (
-    <div className="card overflow-x-auto !p-0 border border-gray-200 shadow-sm rounded-xl">
+    <div className="panel overflow-x-auto !p-0">
       <div className="min-w-full inline-block align-middle">
         <table className="w-full text-xs border-collapse">
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-200">
-              <th className="sticky left-0 z-30 bg-gray-50 py-3 px-3 text-left font-bold text-gray-700 min-w-[160px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
+            <tr className="bg-slate-50 border-b border-line">
+              <th className="sticky left-0 z-30 bg-slate-50 py-2.5 px-3 text-left font-semibold text-ink-muted min-w-[160px] border-r border-line">
                 Employee
               </th>
-              <th className="py-3 px-2 text-left font-semibold text-gray-500 min-w-[90px]">Role</th>
+              <th className="py-2.5 px-2 text-left font-semibold text-ink-muted min-w-[90px]">Role</th>
               {daysInMonth.map((d) => (
                 <th
                   key={d.date}
-                  className={`py-2 px-1 text-center font-medium min-w-[42px] max-w-[46px] border-l border-gray-100 ${
+                  className={`py-2 px-1 text-center font-medium min-w-[42px] max-w-[46px] border-l border-line/70 ${
                     d.dayOfWeek === 0 || d.dayOfWeek === 6
-                      ? "bg-gray-100/60 text-gray-500"
-                      : "text-gray-700"
+                      ? "bg-slate-100/70 text-ink-subtle"
+                      : "text-ink"
                   }`}
                 >
-                  <div className="text-[10px] uppercase">{d.dayLabel}</div>
-                  <div className="text-xs font-bold">{d.dayNum}</div>
+                  <div className="text-[10px] font-medium text-ink-muted">{d.dayLabel}</div>
+                  <div className="text-xs font-mono num font-semibold">{d.dayNum}</div>
                 </th>
               ))}
-              <th className="py-3 px-2 text-center font-semibold text-emerald-800 bg-emerald-50/50 min-w-[45px] border-l border-gray-200">P</th>
-              <th className="py-3 px-2 text-center font-semibold text-amber-800 bg-amber-50/50 min-w-[45px]">L</th>
-              <th className="py-3 px-2 text-center font-semibold text-rose-800 bg-rose-50/50 min-w-[45px]">A</th>
-              <th className="py-3 px-2 text-center font-semibold text-purple-800 bg-purple-50/50 min-w-[45px]">E</th>
-              <th className="py-3 px-2 text-center font-semibold text-gray-600 bg-gray-100/60 min-w-[45px]">Off</th>
-              <th className="py-3 px-3 text-right font-bold text-gray-800 min-w-[95px] border-l border-gray-200">Deductions</th>
+              <th className="py-2.5 px-2 text-center font-semibold text-emerald-800 bg-emerald-50/50 min-w-[42px] border-l border-line">P</th>
+              <th className="py-2.5 px-2 text-center font-semibold text-amber-800 bg-amber-50/50 min-w-[42px]">L</th>
+              <th className="py-2.5 px-2 text-center font-semibold text-red-800 bg-red-50/50 min-w-[42px]">A</th>
+              <th className="py-2.5 px-2 text-center font-semibold text-slate-700 bg-slate-100/70 min-w-[42px]">E</th>
+              <th className="py-2.5 px-2 text-center font-semibold text-ink-muted bg-slate-100/40 min-w-[42px]">Off</th>
+              <th className="py-2.5 px-3 text-right font-semibold text-ink min-w-[96px] border-l border-line">Deductions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-line/70">
             {filteredEmployees.length === 0 && (
               <tr>
-                <td colSpan={daysInMonth.length + 8} className="text-center text-gray-400 py-6">
+                <td colSpan={daysInMonth.length + 8} className="text-center text-ink-muted py-6">
                   No employees match this filter.
                 </td>
               </tr>
             )}
             {filteredEmployees.map((emp) => (
-              <tr key={emp.employeeId} className="hover:bg-blue-50/20 transition">
-                <td className="sticky left-0 z-20 bg-white hover:bg-blue-50/20 py-2.5 px-3 font-semibold text-gray-900 truncate max-w-[180px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+              <tr key={emp.employeeId} className="hover:bg-slate-50/70">
+                <td className="sticky left-0 z-20 bg-surface py-2 px-3 font-medium text-ink truncate max-w-[180px] border-r border-line">
                   <button
                     type="button"
                     onClick={() => onEmployeeClick(emp)}
                     className="text-left hover:text-brand hover:underline truncate"
-                    title="Click to view detailed calendar"
+                    title="View detailed calendar"
                   >
                     {emp.name}
                   </button>
                 </td>
 
-                <td className="py-2 px-2 text-gray-500 truncate max-w-[90px]">{emp.role}</td>
+                <td className="py-2 px-2 text-ink-muted truncate max-w-[90px]">{emp.role}</td>
 
                 {emp.days.map((day) => {
                   const status = day.status;
@@ -152,49 +152,47 @@ const CalendarGrid = memo(function CalendarGrid({
                   return (
                     <td
                       key={day.date}
-                      className={`p-1 text-center border-l border-gray-100 cursor-pointer transition hover:opacity-80 relative ${bgClass} ${
-                        day.date === todayStr ? "ring-1 ring-blue-300" : ""
+                      className={`p-1 text-center border-l border-line/60 relative ${bgClass} ${
+                        day.date === todayStr ? "ring-1 ring-inset ring-brand/50" : ""
                       }`}
-                      title={`${emp.name} (${day.date}): ${
-                        day.status
-                          ? day.status
-                          : "Unset"
-                      }${day.infractionAmount > 0 ? ` - Infraction: ₦${day.infractionAmount}` : ""}`}
+                      title={`${emp.name} (${day.date}): ${day.status ? day.status : "Unset"}${
+                        day.infractionAmount > 0 ? ` — Infraction: ₦${day.infractionAmount}` : ""
+                      }`}
                     >
                       <div className="flex items-center justify-center relative">
                         <span
-                          className={`inline-flex items-center justify-center w-7 h-6 rounded text-[10px] font-bold leading-none ${badgeClass}`}
+                          className={`inline-flex items-center justify-center w-7 h-6 rounded text-[10px] font-semibold leading-none ${badgeClass}`}
                         >
                           {text}
                         </span>
                         {day.infractionAmount > 0 && (
-                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-600 rounded-full border border-white" />
+                          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-700 rounded-full border border-white" />
                         )}
                       </div>
                     </td>
                   );
                 })}
 
-                <td className="py-2 px-2 text-center font-bold text-emerald-800 bg-emerald-50/30 border-l border-gray-200">
+                <td className="py-2 px-2 text-center font-mono num font-semibold text-emerald-800 bg-emerald-50/30 border-l border-line">
                   {emp.present}
                 </td>
-                <td className="py-2 px-2 text-center font-bold text-amber-800 bg-amber-50/30">
+                <td className="py-2 px-2 text-center font-mono num font-semibold text-amber-800 bg-amber-50/30">
                   {emp.late}
                 </td>
-                <td className="py-2 px-2 text-center font-bold text-rose-800 bg-rose-50/30">
+                <td className="py-2 px-2 text-center font-mono num font-semibold text-red-800 bg-red-50/30">
                   {emp.absent}
                 </td>
-                <td className="py-2 px-2 text-center font-bold text-purple-800 bg-purple-50/30">
+                <td className="py-2 px-2 text-center font-mono num font-semibold text-slate-700 bg-slate-100/50">
                   {emp.excused}
                 </td>
-                <td className="py-2 px-2 text-center text-gray-500 bg-gray-100/40">
+                <td className="py-2 px-2 text-center font-mono num text-ink-muted bg-slate-50/60">
                   {emp.offDay}
                 </td>
-                <td className="py-2 px-3 text-right font-bold text-gray-900 border-l border-gray-200 whitespace-nowrap">
+                <td className="py-2 px-3 text-right font-mono num font-semibold border-l border-line whitespace-nowrap">
                   {emp.totalDeductions > 0 ? (
-                    <span className="text-red-600 font-extrabold">₦{emp.totalDeductions.toLocaleString()}</span>
+                    <span className="text-red-700">₦{emp.totalDeductions.toLocaleString()}</span>
                   ) : (
-                    <span className="text-gray-400">₦0</span>
+                    <span className="text-ink-subtle">₦0</span>
                   )}
                 </td>
               </tr>

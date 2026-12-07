@@ -1,8 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { startRegistration, startAuthentication } from "@simplewebauthn/browser";
 import { isTimeInWindow, isOvernightDepartment } from "@/lib/geo";
+import {
+  IconAlertTriangle,
+  IconBan,
+  IconCheck,
+  IconCheckCircle,
+  IconClock,
+  IconFingerprint,
+  IconKey,
+  IconLock,
+  IconLogOut,
+  IconMapPin,
+  IconMoon,
+  IconRefresh,
+  IconShieldCheck,
+} from "@/components/ui/Icons";
 
 type DepartmentInfo = {
   id: string;
@@ -372,7 +388,7 @@ export default function MobileCheckInPage() {
 
       setResultMessage({
         type: "success",
-        title: "Biometrics Registered Successfully! 🔐",
+        title: "Biometrics registered",
         detail: "Your device is now paired. You can check in and check out using Face ID / Fingerprint.",
       });
 
@@ -408,7 +424,7 @@ export default function MobileCheckInPage() {
 
       setResultMessage({
         type: "success",
-        title: "Request Submitted to Admin 📨",
+        title: "Device change requested",
         detail:
           data.message ||
           "Your request to change biometric devices has been submitted for administrator review.",
@@ -518,9 +534,9 @@ export default function MobileCheckInPage() {
         title:
           action === "CHECK_IN"
             ? checkData.status === "LATE"
-              ? "Checked In (LATE) ⚠️"
-              : "Checked In (On Time) ✓"
-            : "Checked Out Successfully! 👋",
+              ? "Checked in (Late)"
+              : "Checked in (On time)"
+            : "Checked out",
         detail: checkData.message,
       });
     } catch (err: any) {
@@ -621,9 +637,9 @@ export default function MobileCheckInPage() {
         title:
           action === "CHECK_IN"
             ? checkData.status === "LATE"
-              ? "Checked In with PIN (LATE) ⚠️"
-              : "Checked In with PIN (On Time) ✓"
-            : "Checked Out Successfully with PIN! 👋",
+              ? "Checked in with PIN (Late)"
+              : "Checked in with PIN (On time)"
+            : "Checked out with PIN",
         detail: checkData.message,
       });
       setPinInput("");
@@ -640,681 +656,731 @@ export default function MobileCheckInPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-gray-50 flex flex-col justify-between p-3.5 sm:p-6 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+    <div className="min-h-dvh bg-canvas flex flex-col justify-between px-3.5 sm:px-6 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
       <div className="max-w-md w-full mx-auto space-y-4 pt-1 pb-6">
-        
-        {/* Header Banner */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-200 text-center space-y-1">
-          <div className="w-12 h-12 bg-blue-50 text-brand rounded-2xl flex items-center justify-center mx-auto text-2xl mb-2">
-            📍
-          </div>
-          <h1 className="text-xl font-bold text-gray-900">Attendance Portal</h1>
-          <p className="text-xs text-gray-500">Biometric & GPS Geofenced Check-In</p>
-
-          <div className="inline-block mt-2 bg-gray-100 px-3 py-1 rounded-full text-xs font-semibold text-gray-700 font-mono">
-            {currentTime || "--:--:--"}
-          </div>
-        </div>
-
-        {/* Step 1: Select Department */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
-          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-            1. Select Department
-          </label>
-          <select
-            className="input w-full font-medium"
-            value={selectedDeptId}
-            onChange={(e) => {
-              setSelectedDeptId(e.target.value);
-              setSelectedEmpId("");
-              setResultMessage(null);
-            }}
-          >
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-
-          {/* Department Venue & Shift Info */}
-          {activeDept && (
-            <div className="bg-gray-50 rounded-xl p-3 text-xs space-y-1.5 border border-gray-100">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Workplace Venue:</span>
-                <span className="font-semibold text-gray-800 text-right">{activeDept.venueName}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">On-Time Cutoff:</span>
-                <span className="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  {activeDept.shifts.checkInCutoff}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-[11px] text-gray-500">
-                <span>Check-Out Window:</span>
-                <span className="font-medium text-gray-800">
-                  {activeDept.shifts.checkOutStart} – {activeDept.shifts.checkOutEnd}
-                  {isOvernight && (
-                    <span className="ml-1.5 inline-block text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.2 rounded">
-                      Next Morning 🌙
-                    </span>
-                  )}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Step 2: Select Employee */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
-          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-            2. Select Your Name
-          </label>
-          <select
-            className="input w-full font-medium"
-            value={selectedEmpId}
-            onChange={(e) => {
-              setSelectedEmpId(e.target.value);
-              setResultMessage(null);
-            }}
-          >
-            <option value="">-- Choose your name --</option>
-            {activeDept?.employees.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name}{e.customShifts ? " ⏰" : ""}{e.pinCheckInAllowed ? " 🔢" : ""}
-              </option>
-            ))}
-          </select>
-
-          {activeEmp?.pinCheckInAllowed && (
-            <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 text-xs text-indigo-950 flex items-center justify-between">
-              <span className="font-semibold flex items-center gap-1.5 text-indigo-900">
-                <span>🔢</span> 6-Digit PIN Check-In Authorized
-              </span>
-              <span className="text-[10px] bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded-full border border-indigo-200">
-                No Biometrics Required
-              </span>
-            </div>
-          )}
-
-          {activeEmp?.customShifts && (
-            <div className="bg-purple-50/70 border border-purple-200 rounded-xl p-3 text-xs text-purple-950 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-purple-900">
-                <span>⏰</span>
-                <span>Personalized Shift Hours Active</span>
-              </div>
-              <p className="text-[11px] text-purple-800 leading-relaxed">
-                Check-In: <strong>{activeEmp.customShifts.checkInStart} – {activeEmp.customShifts.checkInEnd}</strong> (On-time cutoff: <strong>{activeEmp.customShifts.checkInCutoff}</strong>) &bull; Check-Out: <strong>{activeEmp.customShifts.checkOutStart} – {activeEmp.customShifts.checkOutEnd}</strong>
+        {/* Operational dark-slate header strip */}
+        <header className="rounded-md bg-ink text-white border border-slate-800 px-4 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/app-logo.png"
+              alt="Attendance Operations"
+              className="w-9 h-9 rounded border border-slate-700 object-cover shrink-0"
+            />
+            <div className="min-w-0">
+              <h1 className="text-sm font-semibold tracking-tight text-white leading-tight truncate">
+                Employee Check-In
+              </h1>
+              <p className="text-xs text-slate-400 truncate">
+                {activeDept ? activeDept.venueName : "Biometric & GPS verification"}
               </p>
             </div>
-          )}
-        </div>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="font-mono num text-sm font-semibold text-emerald-400 leading-tight">
+              {currentTime || "--:--:--"}
+            </p>
+            {activeDept && (
+              <p className="font-mono num text-[11px] text-slate-400">
+                Cutoff {activeDept.shifts.checkInCutoff}
+              </p>
+            )}
+          </div>
+        </header>
 
-        {/* Step 3: Location Status */}
-        {activeEmp && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                3. Physical Location
-              </span>
-              <button
-                type="button"
-                onClick={() => requestLocation()}
-                disabled={locating}
-                className="text-xs text-brand font-semibold hover:underline flex items-center gap-1"
+        {/* Main hairline-divided workflow surface */}
+        <main className="bg-surface rounded-md border border-line divide-y divide-line">
+          {/* Department selection */}
+          <section className="p-4 space-y-3">
+            <div>
+              <label htmlFor="checkin-dept" className="field-label">
+                Department
+              </label>
+              <select
+                id="checkin-dept"
+                className="input w-full font-medium"
+                value={selectedDeptId}
+                onChange={(e) => {
+                  setSelectedDeptId(e.target.value);
+                  setSelectedEmpId("");
+                  setResultMessage(null);
+                }}
               >
-                {locating ? "Acquiring GPS..." : location ? "🔄 Refresh Location" : "📍 Confirm Location"}
-              </button>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* A. If permission was denied */}
-            {permissionDenied && (
-              <div className="p-4 rounded-xl text-xs space-y-2.5 bg-red-50 text-red-950 border border-red-200">
-                <div className="flex items-center gap-2 font-bold text-sm text-red-700">
-                  <span>🚫</span>
-                  <span>Location Access Denied — Check-In Blocked</span>
-                </div>
-                <p className="text-xs text-red-800 leading-relaxed">
-                  Physical presence verification is strictly required. Check-in cannot be recorded without GPS confirmation.
-                </p>
-                <div className="bg-white/80 p-3 rounded-lg border border-red-200 text-[11px] text-red-900 space-y-1.5">
-                  <p className="font-semibold text-gray-900">How to allow location in your phone browser:</p>
-                  <ul className="list-disc pl-4 space-y-1 text-gray-700">
-                    <li>
-                      <strong>iPhone (Safari):</strong> Tap the <em>aA</em> icon on the address bar &rarr; <em>Website Settings</em> &rarr; <em>Location</em> &rarr; Set to <strong>Allow</strong>.
-                    </li>
-                    <li>
-                      <strong>Android (Chrome):</strong> Tap the <em>Lock 🔒 / Tune</em> icon next to the address bar &rarr; <em>Permissions</em> &rarr; Enable <strong>Location</strong>.
-                    </li>
-                  </ul>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => requestLocation()}
-                  className="btn-primary w-full !bg-red-600 hover:!bg-red-700 text-xs font-semibold !py-2 flex items-center justify-center gap-1.5 shadow-sm"
-                >
-                  <span>🔄</span>
-                  <span>Check Location Permission Again</span>
-                </button>
-              </div>
-            )}
-
-            {/* B. If currently acquiring GPS */}
-            {locating && (
-              <div className="p-3.5 rounded-xl text-xs bg-blue-50 text-blue-900 border border-blue-200 flex items-center gap-3 animate-pulse">
-                <span className="text-lg">📡</span>
+            {activeDept && (
+              <dl className="grid grid-cols-2 gap-2 rounded border border-line bg-slate-50/70 px-3 py-2.5 text-xs">
                 <div>
-                  <p className="font-bold">Confirming GPS Location...</p>
-                  <p className="text-[11px] text-blue-700">Please tap &ldquo;Allow&rdquo; if your phone prompts for location access.</p>
+                  <dt className="text-ink-muted">On-time cutoff</dt>
+                  <dd className="font-mono num font-semibold text-ink mt-0.5">
+                    {activeDept.shifts.checkInCutoff}
+                  </dd>
                 </div>
+                <div>
+                  <dt className="text-ink-muted">Check-out window</dt>
+                  <dd className="font-mono num font-medium text-ink mt-0.5 flex items-center gap-1 flex-wrap">
+                    <span>
+                      {activeDept.shifts.checkOutStart}–{activeDept.shifts.checkOutEnd}
+                    </span>
+                    {isOvernight && (
+                      <span className="inline-flex items-center gap-0.5 rounded bg-slate-200/80 px-1.5 py-0.5 font-sans text-[10px] font-medium text-ink">
+                        <IconMoon size={10} />
+                        <span>Overnight</span>
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            )}
+          </section>
+
+          {/* Employee selection */}
+          <section className="p-4 space-y-3">
+            <div>
+              <label htmlFor="checkin-employee" className="field-label">
+                Employee name
+              </label>
+              <select
+                id="checkin-employee"
+                className="input w-full font-medium"
+                value={selectedEmpId}
+                onChange={(e) => {
+                  setSelectedEmpId(e.target.value);
+                  setResultMessage(null);
+                }}
+              >
+                <option value="">Select your name</option>
+                {activeDept?.employees.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                    {e.customShifts ? " (Custom shift)" : ""}
+                    {e.pinCheckInAllowed ? " (PIN enabled)" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {activeEmp?.pinCheckInAllowed && (
+              <div className="rounded border border-brand-border bg-brand-soft px-3 py-2 text-xs text-ink flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <IconKey size={14} className="text-brand" />
+                  <span>6-digit PIN enabled</span>
+                </span>
+                <span className="text-[11px] text-ink-muted">Biometrics optional</span>
               </div>
             )}
 
-            {/* C. If location is NOT acquired and not denied/locating */}
-            {!location && !locating && !permissionDenied && (
-              <div className="bg-amber-50/80 rounded-xl p-3.5 text-xs text-amber-950 border border-amber-200 space-y-2">
-                <div className="flex items-center gap-1.5 font-bold text-amber-900">
-                  <span>📍</span>
-                  <span>Location Confirmation Required</span>
+            {activeEmp?.customShifts && (
+              <div className="rounded border border-line bg-slate-50 px-3 py-2.5 text-xs space-y-1">
+                <div className="inline-flex items-center gap-1.5 font-medium text-ink">
+                  <IconClock size={14} className="text-brand" />
+                  <span>Custom shift hours</span>
                 </div>
-                <p className="text-[11px] text-amber-800">
-                  You must confirm your physical location to verify you are at the workplace venue before check-in can be unlocked.
+                <p className="text-[11px] text-ink-muted font-mono num">
+                  In {activeEmp.customShifts.checkInStart}–{activeEmp.customShifts.checkInEnd} (cutoff{" "}
+                  {activeEmp.customShifts.checkInCutoff}) · Out {activeEmp.customShifts.checkOutStart}–
+                  {activeEmp.customShifts.checkOutEnd}
                 </p>
+              </div>
+            )}
+          </section>
+
+          {/* Location verification */}
+          {activeEmp && (
+            <section className="p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-semibold text-ink">Workplace location</h2>
                 <button
                   type="button"
                   onClick={() => requestLocation()}
-                  className="btn-primary !bg-amber-600 hover:!bg-amber-700 w-full !py-2 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm"
+                  disabled={locating}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:text-brand-hover hover:underline disabled:opacity-50"
                 >
-                  <span>📍</span>
-                  <span>Allow & Confirm Location</span>
+                  {locating ? (
+                    <>
+                      <IconRefresh size={13} className="animate-spin" />
+                      <span>Locating...</span>
+                    </>
+                  ) : location ? (
+                    <>
+                      <IconRefresh size={13} />
+                      <span>Refresh location</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconMapPin size={13} />
+                      <span>Confirm location</span>
+                    </>
+                  )}
                 </button>
               </div>
-            )}
 
-            {/* D. If location is confirmed */}
-            {location && (
-              <div
-                className={`p-3.5 rounded-xl text-xs space-y-1.5 border transition-colors ${
-                  isVerifyingLocation
-                    ? "bg-slate-50 text-slate-800 border-slate-200"
-                    : isInsideGeofence
-                    ? "bg-emerald-50 text-emerald-900 border-emerald-200"
-                    : "bg-red-50 text-red-900 border-red-200"
-                }`}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 font-bold">
-                  <span className="flex items-center gap-1.5">
-                    {isVerifyingLocation ? (
-                      <>
-                        <span className="animate-spin inline-block">🔄</span>
-                        <span>Verifying Workplace Proximity...</span>
-                      </>
-                    ) : isInsideGeofence ? (
-                      <>
-                        <span className="text-emerald-600 text-sm">✓</span>
-                        <span>Workplace Location Confirmed</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>⚠️</span>
-                        <span>Outside Allowed Workplace Radius</span>
-                      </>
-                    )}
-                  </span>
-                  {distanceToVenue !== null && !isVerifyingLocation && (
-                    <span
-                      className={`text-[11px] font-mono px-2 py-0.5 rounded font-bold self-start sm:self-auto ${
-                        isInsideGeofence
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {distanceToVenue}m away (Max: {geofenceStatus?.allowedRadiusMeters ?? activeDept?.venueRadiusMeters}m)
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] opacity-85">
-                  {isVerifyingLocation
-                    ? "Calculating physical proximity to assigned workplace venue..."
-                    : isInsideGeofence
-                    ? distanceToVenue !== null
-                      ? `GPS verified within venue radius (Accuracy: ±${Math.round(location.accuracy)}m).`
-                      : `GPS location confirmed (Accuracy: ±${Math.round(location.accuracy)}m).`
-                    : `You are ${distanceToVenue !== null ? `${distanceToVenue}m` : "too far"} away from ${
-                        activeDept?.venueName || "the assigned workplace"
-                      }. Check-in is blocked until you arrive at the venue.`}
-                </p>
-              </div>
-            )}
-
-            {locationError && !permissionDenied && (
-              <p className="text-xs text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200">
-                {locationError}
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Step 4: Biometric Action Controls */}
-        {/* Step 4: Verification & Actions */}
-        {activeEmp && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-4">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                4. Identity Verification
-              </span>
-              {activeEmp.pinCheckInAllowed && (
-                <div className="flex bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-xs">
+              {permissionDenied && (
+                <div className="rounded border border-red-200 bg-red-50 p-3.5 text-xs text-red-950 space-y-2.5">
+                  <div className="flex items-center gap-2 font-semibold text-red-800">
+                    <IconBan size={15} />
+                    <span>Location access denied</span>
+                  </div>
+                  <p className="text-red-800 leading-relaxed">
+                    GPS verification is required to confirm workplace presence. Check-in is blocked until location access is allowed.
+                  </p>
+                  <div className="rounded border border-red-200 bg-surface p-2.5 text-[11px] text-ink space-y-1">
+                    <p className="font-semibold">Enable location in your browser:</p>
+                    <ul className="list-disc pl-4 space-y-1 text-ink-muted">
+                      <li>
+                        <strong>iPhone (Safari):</strong> Tap <em>aA</em> in the address bar, open{" "}
+                        <em>Website Settings</em>, set <em>Location</em> to <strong>Allow</strong>.
+                      </li>
+                      <li>
+                        <strong>Android (Chrome):</strong> Tap the site settings icon beside the address bar, open{" "}
+                        <em>Permissions</em>, and enable <strong>Location</strong>.
+                      </li>
+                    </ul>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setAuthMode("BIOMETRIC");
-                      setResultMessage(null);
-                    }}
-                    className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                      authMode === "BIOMETRIC"
-                        ? "bg-white text-gray-900 shadow-2xs"
-                        : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    onClick={() => requestLocation()}
+                    className="btn-danger w-full text-xs"
                   >
-                    🔐 Biometric
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMode("PIN");
-                      setResultMessage(null);
-                    }}
-                    className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                      authMode === "PIN"
-                        ? "bg-white text-indigo-700 shadow-2xs"
-                        : "text-gray-500 hover:text-gray-700"
-                    }`}
-                  >
-                    🔢 6-Digit PIN
+                    <IconRefresh size={14} />
+                    <span>Check location permission again</span>
                   </button>
                 </div>
               )}
-            </div>
 
-            {authMode === "PIN" ? (
-              <div className="space-y-3">
-                {/* Contextual status banner */}
-                {!hasConfirmedLocation || isInsideGeofence === false ? (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
-                    <span className="text-base shrink-0">
-                      {permissionDenied ? "🚫" : locating ? "📡" : !hasConfirmedLocation ? "📍" : "⚠️"}
+              {locating && (
+                <div className="rounded border border-line bg-slate-50 p-3 text-xs text-ink flex items-center gap-2.5">
+                  <IconRefresh size={15} className="animate-spin text-brand" />
+                  <div>
+                    <p className="font-medium">Acquiring GPS location...</p>
+                    <p className="text-[11px] text-ink-muted">
+                      Allow location access if your browser prompts for permission.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {!location && !locating && !permissionDenied && (
+                <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 space-y-2">
+                  <div className="flex items-center gap-1.5 font-semibold text-amber-900">
+                    <IconMapPin size={15} />
+                    <span>Location confirmation required</span>
+                  </div>
+                  <p className="text-[11px] text-amber-800">
+                    Confirm your position at the workplace venue to unlock check-in.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => requestLocation()}
+                    className="btn-primary w-full text-xs"
+                  >
+                    <IconMapPin size={14} />
+                    <span>Confirm location</span>
+                  </button>
+                </div>
+              )}
+
+              {location && (
+                <div
+                  className={`rounded border p-3 text-xs space-y-1.5 ${
+                    isVerifyingLocation
+                      ? "bg-slate-50 text-ink border-line"
+                      : isInsideGeofence
+                      ? "bg-emerald-50/80 text-emerald-950 border-emerald-200"
+                      : "bg-red-50 text-red-950 border-red-200"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 font-semibold">
+                    <span className="inline-flex items-center gap-1.5">
+                      {isVerifyingLocation ? (
+                        <>
+                          <IconRefresh size={14} className="animate-spin text-brand" />
+                          <span>Verifying venue proximity...</span>
+                        </>
+                      ) : isInsideGeofence ? (
+                        <>
+                          <IconCheckCircle size={15} className="text-signal-okText" />
+                          <span>Within workplace radius</span>
+                        </>
+                      ) : (
+                        <>
+                          <IconAlertTriangle size={15} className="text-signal-danger" />
+                          <span>Outside workplace radius</span>
+                        </>
+                      )}
                     </span>
-                    <div className="space-y-0.5">
-                      <p className="font-bold">
-                        {permissionDenied
-                          ? "Location Access Blocked"
-                          : locating
-                          ? "Acquiring GPS Location..."
-                          : !hasConfirmedLocation
-                          ? "Step 3: Location Confirmation Required"
-                          : "Outside Workplace Venue Radius"}
-                      </p>
-                      <p className="text-[11px] text-amber-800">
-                        {permissionDenied
-                          ? "Location access is denied. Check-in cannot proceed without GPS confirmation."
-                          : locating
-                          ? "Please wait while your GPS coordinates are being acquired."
-                          : !hasConfirmedLocation
-                          ? 'Please tap "Confirm Location" in Step 3 above so we can verify your presence at the venue.'
-                          : `You are ${distanceToVenue !== null ? `${distanceToVenue}m` : "too far"} away from ${
-                              activeDept?.venueName || "the workplace"
-                            }. Check-in is allowed within ${
-                              geofenceStatus?.allowedRadiusMeters ?? activeDept?.venueRadiusMeters
-                            }m.`}
-                      </p>
-                    </div>
-                  </div>
-                ) : isCheckOutTimeActive && !isCheckInTimeActive ? (
-                  <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 flex items-start gap-2">
-                    <span className="text-base shrink-0">🌙</span>
-                    <div className="space-y-0.5">
-                      <p className="font-bold text-indigo-900">Check-Out Window is Active</p>
-                      <p className="text-[11px] text-indigo-800">
-                        Departure check-out is currently open until {effectiveShifts?.checkOutEnd}. Enter your 6-digit PIN below to confirm your departure.
-                      </p>
-                    </div>
-                  </div>
-                ) : isCheckInTimeActive && !isCheckOutTimeActive ? (
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 flex items-start gap-2">
-                    <span className="text-base shrink-0">☀️</span>
-                    <div className="space-y-0.5">
-                      <p className="font-bold text-emerald-900">Check-In Window is Active</p>
-                      <p className="text-[11px] text-emerald-800">
-                        Arrival check-in is currently open until {effectiveShifts?.checkInEnd}. Enter your 6-digit PIN below to record your attendance.
-                      </p>
-                    </div>
-                  </div>
-                ) : !isCheckInTimeActive && !isCheckOutTimeActive ? (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
-                    <span className="text-base shrink-0">⏰</span>
-                    <div className="space-y-0.5">
-                      <p className="font-bold">Outside Shift Hours</p>
-                      <p className="text-[11px] text-amber-800">
-                        Check-in: {effectiveShifts?.checkInStart} – {effectiveShifts?.checkInEnd} | Check-out: {effectiveShifts?.checkOutStart} – {effectiveShifts?.checkOutEnd}. Current time: {nowHM}.
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* 6-Digit PIN keypad / input container */}
-                <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                      <span>🔢</span> Enter 6-Digit PIN
-                    </label>
-                    {pinInput.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowPinInput(!showPinInput)}
-                        className="text-[11px] text-indigo-700 hover:underline font-medium"
+                    {distanceToVenue !== null && !isVerifyingLocation && (
+                      <span
+                        className={`text-[11px] font-mono num px-2 py-0.5 rounded border font-medium ${
+                          isInsideGeofence
+                            ? "bg-emerald-100 text-emerald-900 border-emerald-200"
+                            : "bg-red-100 text-red-900 border-red-200"
+                        }`}
                       >
-                        {showPinInput ? "Hide PIN" : "Show PIN"}
-                      </button>
+                        {distanceToVenue}m /{" "}
+                        {geofenceStatus?.allowedRadiusMeters ?? activeDept?.venueRadiusMeters}m max
+                      </span>
                     )}
                   </div>
-                  <div className="relative">
+                  <p className="text-[11px] opacity-85 num">
+                    {isVerifyingLocation
+                      ? "Checking distance to assigned workplace venue..."
+                      : isInsideGeofence
+                      ? `GPS verified (accuracy ±${Math.round(location.accuracy)}m).`
+                      : `You are ${distanceToVenue !== null ? `${distanceToVenue}m` : "too far"} from ${
+                          activeDept?.venueName || "the assigned venue"
+                        }. Move within range to check in.`}
+                  </p>
+                </div>
+              )}
+
+              {locationError && !permissionDenied && (
+                <p className="text-xs text-red-800 bg-red-50 p-2.5 rounded border border-red-200">
+                  {locationError}
+                </p>
+              )}
+            </section>
+          )}
+
+          {/* Identity verification & actions */}
+          {activeEmp && (
+            <section className="p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h2 className="text-xs font-semibold text-ink">Verification</h2>
+                {activeEmp.pinCheckInAllowed && (
+                  <div className="inline-flex bg-slate-100 p-0.5 rounded border border-line text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("BIOMETRIC");
+                        setResultMessage(null);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-medium transition-colors ${
+                        authMode === "BIOMETRIC"
+                          ? "bg-surface text-ink border border-line"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      <IconFingerprint size={13} />
+                      <span>Biometric</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("PIN");
+                        setResultMessage(null);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-medium transition-colors ${
+                        authMode === "PIN"
+                          ? "bg-surface text-brand border border-line"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      <IconKey size={13} />
+                      <span>6-digit PIN</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {authMode === "PIN" ? (
+                <div className="space-y-3">
+                  {/* Shift / location status notice */}
+                  {!hasConfirmedLocation || isInsideGeofence === false ? (
+                    <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
+                      <IconAlertTriangle size={15} className="text-amber-700 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-semibold">
+                          {permissionDenied
+                            ? "Location access blocked"
+                            : locating
+                            ? "Acquiring GPS location..."
+                            : !hasConfirmedLocation
+                            ? "Confirm location above"
+                            : "Outside workplace radius"}
+                        </p>
+                        <p className="text-[11px] text-amber-800">
+                          {permissionDenied
+                            ? "Grant browser location permission before checking in."
+                            : locating
+                            ? "Wait for GPS coordinates to finish locking."
+                            : !hasConfirmedLocation
+                            ? "Tap Confirm location above to verify venue presence."
+                            : `You are ${distanceToVenue !== null ? `${distanceToVenue}m` : "too far"} from ${
+                                activeDept?.venueName || "the venue"
+                              } (max ${geofenceStatus?.allowedRadiusMeters ?? activeDept?.venueRadiusMeters}m).`}
+                        </p>
+                      </div>
+                    </div>
+                  ) : isCheckOutTimeActive && !isCheckInTimeActive ? (
+                    <div className="rounded border border-line bg-slate-50 p-3 text-xs text-ink flex items-start gap-2">
+                      <IconClock size={15} className="text-brand mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-semibold">Check-out window open</p>
+                        <p className="text-[11px] text-ink-muted">
+                          Open until <span className="font-mono num">{effectiveShifts?.checkOutEnd}</span>. Enter your 6-digit PIN to check out.
+                        </p>
+                      </div>
+                    </div>
+                  ) : isCheckInTimeActive && !isCheckOutTimeActive ? (
+                    <div className="rounded border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 flex items-start gap-2">
+                      <IconCheckCircle size={15} className="text-signal-okText mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-semibold">Check-in window open</p>
+                        <p className="text-[11px] text-emerald-800">
+                          Open until <span className="font-mono num">{effectiveShifts?.checkInEnd}</span>. Enter your 6-digit PIN to check in.
+                        </p>
+                      </div>
+                    </div>
+                  ) : !isCheckInTimeActive && !isCheckOutTimeActive ? (
+                    <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
+                      <IconClock size={15} className="text-amber-700 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-semibold">Outside shift hours</p>
+                        <p className="text-[11px] text-amber-800 font-mono num">
+                          In {effectiveShifts?.checkInStart}–{effectiveShifts?.checkInEnd} · Out{" "}
+                          {effectiveShifts?.checkOutStart}–{effectiveShifts?.checkOutEnd} (now {nowHM})
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* 6-digit PIN input */}
+                  <div className="rounded border border-line bg-slate-50/70 p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="checkin-pin-input"
+                        className="text-xs font-medium text-ink inline-flex items-center gap-1.5"
+                      >
+                        <IconKey size={14} className="text-brand" />
+                        <span>Enter 6-digit PIN</span>
+                      </label>
+                      {pinInput.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowPinInput(!showPinInput)}
+                          className="text-xs text-brand hover:text-brand-hover hover:underline font-medium"
+                        >
+                          {showPinInput ? "Hide PIN" : "Show PIN"}
+                        </button>
+                      )}
+                    </div>
                     <input
+                      id="checkin-pin-input"
                       type={showPinInput ? "text" : "password"}
                       maxLength={6}
                       inputMode="numeric"
                       pattern="[0-9]*"
-                      placeholder="••••••"
+                      placeholder="000000"
                       value={pinInput}
                       onChange={(e) => {
                         const val = e.target.value.replace(/\D/g, "").slice(0, 6);
                         setPinInput(val);
                       }}
-                      className="input w-full text-center tracking-[0.45em] sm:tracking-[0.55em] text-2xl font-mono font-bold bg-white border-indigo-300 focus:border-indigo-500 shadow-2xs h-13 sm:h-14"
+                      className="input w-full text-center tracking-[0.45em] text-xl font-mono num font-semibold h-12"
                       autoComplete="one-time-code"
                     />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-indigo-800 px-1">
-                    <span>
-                      {pinInput.length === 6
-                        ? "✓ Ready to check in or out"
-                        : `Enter your 6 digits (${pinInput.length}/6)`}
-                    </span>
-                    {pinInput.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setPinInput("")}
-                        className="text-gray-400 hover:text-red-600 transition font-medium"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* PIN Action buttons */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handlePinCheckAction("CHECK_IN")}
-                    disabled={!canCheckInWithPin}
-                    className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 active:!bg-emerald-800 !py-3 min-h-[74px] sm:min-h-[80px] text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  >
-                    <span className="text-xl">☀️</span>
-                    <span className="text-xs sm:text-sm font-bold">{processing ? "Verifying..." : "Check In"}</span>
-                    <span className="text-[10px] font-normal opacity-90 truncate max-w-full px-1 text-center">
-                      {!isCheckInTimeActive
-                        ? checkInTimeNotice
-                        : !hasConfirmedLocation
-                        ? "Confirm Location"
-                        : isInsideGeofence === false
-                        ? `${distanceToVenue}m away (Out of Range)`
-                        : pinInput.length !== 6
-                        ? "Enter 6 Digits"
-                        : "Arrival"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handlePinCheckAction("CHECK_OUT")}
-                    disabled={!canCheckOutWithPin}
-                    className="btn-secondary !border-indigo-600 text-indigo-700 hover:bg-indigo-50 active:bg-indigo-100 !py-3 min-h-[74px] sm:min-h-[80px] text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  >
-                    <span className="text-xl">🌙</span>
-                    <span className="text-xs sm:text-sm font-bold">{processing ? "Verifying..." : "Check Out"}</span>
-                    <span className="text-[10px] font-normal opacity-90 truncate max-w-full px-1 text-center">
-                      {!isCheckOutTimeActive
-                        ? checkOutTimeNotice
-                        : !hasConfirmedLocation
-                        ? "Confirm Location"
-                        : isInsideGeofence === false
-                        ? `${distanceToVenue}m away (Out of Range)`
-                        : pinInput.length !== 6
-                        ? "Enter 6 Digits"
-                        : "Departure"}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              /* Biometric Identification Flow */
-              <>
-                {!activeEmp.hasBiometricsRegistered ? (
-                  <div className="space-y-2.5 bg-blue-50/60 p-3.5 rounded-xl border border-blue-200 text-center">
-                    <p className="text-xs font-semibold text-blue-900">
-                      First Time on this Device?
-                    </p>
-                    <p className="text-[11px] text-blue-700">
-                      Pair your phone&apos;s Face ID, Touch ID, or Fingerprint to confirm your identity when checking in.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleRegisterBiometrics}
-                      disabled={processing}
-                      className="btn-primary w-full text-xs !py-2.5 flex items-center justify-center gap-2"
-                    >
-                      <span>🔐</span>
-                      <span>{processing ? "Registering..." : "Register Phone Biometric"}</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {/* Contextual status banner */}
-                    {!hasConfirmedLocation || isInsideGeofence === false ? (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
-                        <span className="text-base shrink-0">
-                          {permissionDenied ? "🚫" : locating ? "📡" : !hasConfirmedLocation ? "📍" : "⚠️"}
-                        </span>
-                        <div className="space-y-0.5">
-                          <p className="font-bold">
-                            {permissionDenied
-                              ? "Location Access Blocked"
-                              : locating
-                              ? "Acquiring GPS Location..."
-                              : !hasConfirmedLocation
-                              ? "Step 3: Location Confirmation Required"
-                              : "Outside Workplace Venue Radius"}
-                          </p>
-                          <p className="text-[11px] text-amber-800">
-                            {permissionDenied
-                              ? "Location access is denied. Check-in cannot proceed without GPS confirmation."
-                              : locating
-                              ? "Please wait while your GPS coordinates are being acquired."
-                              : !hasConfirmedLocation
-                              ? 'Please tap "Confirm Location" in Step 3 above so we can verify your presence at the venue.'
-                              : `You are ${distanceToVenue !== null ? `${distanceToVenue}m` : "too far"} away from ${
-                                  activeDept?.venueName || "the workplace"
-                                }. Check-in is allowed within ${
-                                  geofenceStatus?.allowedRadiusMeters ?? activeDept?.venueRadiusMeters
-                                }m.`}
-                          </p>
-                        </div>
-                      </div>
-                    ) : isCheckOutTimeActive && !isCheckInTimeActive ? (
-                      <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 flex items-start gap-2">
-                        <span className="text-base shrink-0">🌙</span>
-                        <div className="space-y-0.5">
-                          <p className="font-bold text-indigo-900">Check-Out Window is Active</p>
-                          <p className="text-[11px] text-indigo-800">
-                            Departure check-out is currently open until {effectiveShifts?.checkOutEnd}. Tap &ldquo;Check Out&rdquo; below to confirm your departure.
-                          </p>
-                        </div>
-                      </div>
-                    ) : isCheckInTimeActive && !isCheckOutTimeActive ? (
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 flex items-start gap-2">
-                        <span className="text-base shrink-0">☀️</span>
-                        <div className="space-y-0.5">
-                          <p className="font-bold text-emerald-900">Check-In Window is Active</p>
-                          <p className="text-[11px] text-emerald-800">
-                            Arrival check-in is currently open until {effectiveShifts?.checkInEnd}. Tap &ldquo;Check In&rdquo; below to record your attendance.
-                          </p>
-                        </div>
-                      </div>
-                    ) : !isCheckInTimeActive && !isCheckOutTimeActive ? (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
-                        <span className="text-base shrink-0">⏰</span>
-                        <div className="space-y-0.5">
-                          <p className="font-bold">Outside Shift Hours</p>
-                          <p className="text-[11px] text-amber-800">
-                            Check-in: {effectiveShifts?.checkInStart} – {effectiveShifts?.checkInEnd} | Check-out: {effectiveShifts?.checkOutStart} – {effectiveShifts?.checkOutEnd}. Current time: {nowHM}.
-                          </p>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                      <button
-                        type="button"
-                        onClick={() => handleCheckAction("CHECK_IN")}
-                        disabled={!canCheckIn}
-                        className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 active:!bg-emerald-800 !py-3 min-h-[74px] sm:min-h-[80px] text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                      >
-                        <span className="text-xl">☀️</span>
-                        <span className="text-xs sm:text-sm font-bold">{processing ? "Verifying..." : "Check In"}</span>
-                        <span className="text-[10px] font-normal opacity-90 truncate max-w-full px-1 text-center">
-                          {!isCheckInTimeActive
-                            ? checkInTimeNotice
-                            : !hasConfirmedLocation
-                            ? "Confirm Location"
-                            : isInsideGeofence === false
-                            ? `${distanceToVenue}m away (Out of Range)`
-                            : "Arrival"}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleCheckAction("CHECK_OUT")}
-                        disabled={!canCheckOut}
-                        className="btn-secondary !border-brand text-brand hover:bg-brand/5 active:bg-brand/10 !py-3 min-h-[74px] sm:min-h-[80px] text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                      >
-                        <span className="text-xl">🌙</span>
-                        <span className="text-xs sm:text-sm font-bold">{processing ? "Verifying..." : "Check Out"}</span>
-                        <span className="text-[10px] font-normal opacity-90 truncate max-w-full px-1 text-center">
-                          {!isCheckOutTimeActive
-                            ? checkOutTimeNotice
-                            : !hasConfirmedLocation
-                            ? "Confirm Location"
-                            : isInsideGeofence === false
-                            ? `${distanceToVenue}m away (Out of Range)`
-                            : "Departure"}
-                        </span>
-                      </button>
+                    <div className="flex items-center justify-between text-xs text-ink-muted">
+                      <span className="inline-flex items-center gap-1 num">
+                        {pinInput.length === 6 ? (
+                          <>
+                            <IconCheck size={13} className="text-signal-okText" />
+                            <span className="text-signal-okText font-medium">Ready to verify</span>
+                          </>
+                        ) : (
+                          <span>{pinInput.length} / 6 digits entered</span>
+                        )}
+                      </span>
+                      {pinInput.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPinInput("")}
+                          className="text-ink-muted hover:text-red-700 font-medium"
+                        >
+                          Clear
+                        </button>
+                      )}
                     </div>
                   </div>
-                )}
 
-                {/* Device Switch / Re-Registration Section (Strictly Protected by Admin Permission) */}
-                {activeEmp.hasBiometricsRegistered && (
-                  <div className="pt-2 border-t border-gray-100">
-                    {activeEmp.biometricResetAllowed ? (
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-2">
-                        <div className="flex items-center gap-1.5 font-bold text-emerald-900">
-                          <span>🔓</span>
-                          <span>Admin Permission Granted</span>
-                        </div>
-                        <p className="text-[11px] text-emerald-700">
-                          Your administrator has authorized a new biometric registration. You may now pair your new phone or device.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={handleRegisterBiometrics}
-                          disabled={processing}
-                          className="btn-primary w-full !bg-emerald-600 hover:!bg-emerald-700 text-xs !py-2 flex items-center justify-center gap-1.5 shadow-sm"
-                        >
-                          <span>🔐</span>
-                          <span>Pair New Device Biometrics</span>
-                        </button>
-                      </div>
-                    ) : activeEmp.biometricResetRequested ? (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-2 text-center">
-                        <div className="flex items-center justify-center gap-1.5 font-bold text-amber-900">
-                          <span>⏳</span>
-                          <span>Reset Request Pending Admin Approval</span>
-                        </div>
-                        <p className="text-[11px] text-amber-800">
-                          Your request to change devices was submitted. Please ask your administrator to approve it in the admin dashboard.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => loadDepartments(false)}
-                          className="text-[11px] text-amber-800 hover:text-amber-950 font-medium underline flex items-center justify-center gap-1 mx-auto pt-1"
-                        >
-                          <span>🔄</span>
-                          <span>Check Status Now</span>
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-gray-700 flex items-center gap-1">
-                            <span>🔒</span> Device Biometrics Locked
-                          </span>
-                          <span className="text-[10px] text-gray-400 font-medium">Security Protected</span>
-                        </div>
-                        <p className="text-[11px] text-gray-500">
-                          Got a new phone or changed device? Re-registering requires administrator authorization.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={handleRequestBiometricReset}
-                          disabled={processing}
-                          className="btn-secondary w-full text-xs !py-1.5 font-medium flex items-center justify-center gap-1.5 text-gray-700 hover:text-brand"
-                        >
-                          <span>📨</span>
-                          <span>Request Admin Permission to Change Device</span>
-                        </button>
-                      </div>
-                    )}
+                  {/* PIN action buttons */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handlePinCheckAction("CHECK_IN")}
+                      disabled={!canCheckInWithPin}
+                      className="btn-primary py-3 min-h-[72px] flex-col gap-1"
+                    >
+                      <IconCheckCircle size={18} />
+                      <span className="text-sm font-semibold">
+                        {processing ? "Verifying..." : "Check in"}
+                      </span>
+                      <span className="text-[11px] font-normal opacity-90 truncate max-w-full px-1">
+                        {!isCheckInTimeActive
+                          ? checkInTimeNotice
+                          : !hasConfirmedLocation
+                          ? "Confirm location"
+                          : isInsideGeofence === false
+                          ? `${distanceToVenue}m away`
+                          : pinInput.length !== 6
+                          ? "Enter 6 digits"
+                          : "Record arrival"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handlePinCheckAction("CHECK_OUT")}
+                      disabled={!canCheckOutWithPin}
+                      className="btn-secondary border-ink/30 text-ink py-3 min-h-[72px] flex-col gap-1"
+                    >
+                      <IconLogOut size={18} />
+                      <span className="text-sm font-semibold">
+                        {processing ? "Verifying..." : "Check out"}
+                      </span>
+                      <span className="text-[11px] font-normal text-ink-muted truncate max-w-full px-1">
+                        {!isCheckOutTimeActive
+                          ? checkOutTimeNotice
+                          : !hasConfirmedLocation
+                          ? "Confirm location"
+                          : isInsideGeofence === false
+                          ? `${distanceToVenue}m away`
+                          : pinInput.length !== 6
+                          ? "Enter 6 digits"
+                          : "Record departure"}
+                      </span>
+                    </button>
                   </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
+                </div>
+              ) : (
+                /* Biometric flow */
+                <>
+                  {!activeEmp.hasBiometricsRegistered ? (
+                    <div className="rounded border border-line bg-slate-50 p-3.5 space-y-2.5">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <IconFingerprint size={16} className="text-brand" />
+                        <span>Pair this device</span>
+                      </div>
+                      <p className="text-xs text-ink-muted leading-relaxed">
+                        Register your phone&apos;s Face ID, Touch ID, or fingerprint once to verify future check-ins.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleRegisterBiometrics}
+                        disabled={processing}
+                        className="btn-primary w-full text-xs"
+                      >
+                        <IconFingerprint size={15} />
+                        <span>{processing ? "Registering..." : "Register device biometrics"}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {!hasConfirmedLocation || isInsideGeofence === false ? (
+                        <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
+                          <IconAlertTriangle size={15} className="text-amber-700 mt-0.5" />
+                          <div className="space-y-0.5">
+                            <p className="font-semibold">
+                              {permissionDenied
+                                ? "Location access blocked"
+                                : locating
+                                ? "Acquiring GPS location..."
+                                : !hasConfirmedLocation
+                                ? "Confirm location above"
+                                : "Outside workplace radius"}
+                            </p>
+                            <p className="text-[11px] text-amber-800">
+                              {permissionDenied
+                                ? "Grant browser location permission before checking in."
+                                : locating
+                                ? "Wait for GPS coordinates to finish locking."
+                                : !hasConfirmedLocation
+                                ? "Tap Confirm location above to verify venue presence."
+                                : `You are ${distanceToVenue !== null ? `${distanceToVenue}m` : "too far"} from ${
+                                    activeDept?.venueName || "the venue"
+                                  } (max ${geofenceStatus?.allowedRadiusMeters ?? activeDept?.venueRadiusMeters}m).`}
+                            </p>
+                          </div>
+                        </div>
+                      ) : isCheckOutTimeActive && !isCheckInTimeActive ? (
+                        <div className="rounded border border-line bg-slate-50 p-3 text-xs text-ink flex items-start gap-2">
+                          <IconClock size={15} className="text-brand mt-0.5" />
+                          <div className="space-y-0.5">
+                            <p className="font-semibold">Check-out window open</p>
+                            <p className="text-[11px] text-ink-muted">
+                              Open until <span className="font-mono num">{effectiveShifts?.checkOutEnd}</span>. Tap Check out below.
+                            </p>
+                          </div>
+                        </div>
+                      ) : isCheckInTimeActive && !isCheckOutTimeActive ? (
+                        <div className="rounded border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 flex items-start gap-2">
+                          <IconCheckCircle size={15} className="text-signal-okText mt-0.5" />
+                          <div className="space-y-0.5">
+                            <p className="font-semibold">Check-in window open</p>
+                            <p className="text-[11px] text-emerald-800">
+                              Open until <span className="font-mono num">{effectiveShifts?.checkInEnd}</span>. Tap Check in below.
+                            </p>
+                          </div>
+                        </div>
+                      ) : !isCheckInTimeActive && !isCheckOutTimeActive ? (
+                        <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
+                          <IconClock size={15} className="text-amber-700 mt-0.5" />
+                          <div className="space-y-0.5">
+                            <p className="font-semibold">Outside shift hours</p>
+                            <p className="text-[11px] text-amber-800 font-mono num">
+                              In {effectiveShifts?.checkInStart}–{effectiveShifts?.checkInEnd} · Out{" "}
+                              {effectiveShifts?.checkOutStart}–{effectiveShifts?.checkOutEnd} (now {nowHM})
+                            </p>
+                          </div>
+                        </div>
+                      ) : null}
 
-        {/* Feedback / Result notification */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCheckAction("CHECK_IN")}
+                          disabled={!canCheckIn}
+                          className="btn-primary py-3 min-h-[72px] flex-col gap-1"
+                        >
+                          <IconCheckCircle size={18} />
+                          <span className="text-sm font-semibold">
+                            {processing ? "Verifying..." : "Check in"}
+                          </span>
+                          <span className="text-[11px] font-normal opacity-90 truncate max-w-full px-1">
+                            {!isCheckInTimeActive
+                              ? checkInTimeNotice
+                              : !hasConfirmedLocation
+                              ? "Confirm location"
+                              : isInsideGeofence === false
+                              ? `${distanceToVenue}m away`
+                              : "Record arrival"}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleCheckAction("CHECK_OUT")}
+                          disabled={!canCheckOut}
+                          className="btn-secondary border-ink/30 text-ink py-3 min-h-[72px] flex-col gap-1"
+                        >
+                          <IconLogOut size={18} />
+                          <span className="text-sm font-semibold">
+                            {processing ? "Verifying..." : "Check out"}
+                          </span>
+                          <span className="text-[11px] font-normal text-ink-muted truncate max-w-full px-1">
+                            {!isCheckOutTimeActive
+                              ? checkOutTimeNotice
+                              : !hasConfirmedLocation
+                              ? "Confirm location"
+                              : isInsideGeofence === false
+                              ? `${distanceToVenue}m away`
+                              : "Record departure"}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Device switch / biometric reset */}
+                  {activeEmp.hasBiometricsRegistered && (
+                    <div className="pt-3 border-t border-line">
+                      {activeEmp.biometricResetAllowed ? (
+                        <div className="rounded border border-emerald-200 bg-emerald-50/80 p-3 text-xs space-y-2">
+                          <div className="inline-flex items-center gap-1.5 font-semibold text-emerald-900">
+                            <IconShieldCheck size={15} className="text-signal-okText" />
+                            <span>Device reset approved</span>
+                          </div>
+                          <p className="text-[11px] text-emerald-800">
+                            Your administrator authorized a new biometric pairing. Register your new device below.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleRegisterBiometrics}
+                            disabled={processing}
+                            className="btn-primary w-full text-xs"
+                          >
+                            <IconFingerprint size={14} />
+                            <span>Pair new device biometrics</span>
+                          </button>
+                        </div>
+                      ) : activeEmp.biometricResetRequested ? (
+                        <div className="rounded border border-amber-200 bg-amber-50 p-3 text-xs space-y-2">
+                          <div className="inline-flex items-center gap-1.5 font-semibold text-amber-900">
+                            <IconClock size={14} />
+                            <span>Device change pending approval</span>
+                          </div>
+                          <p className="text-[11px] text-amber-800">
+                            Ask your department administrator to approve the reset request in the admin dashboard.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => loadDepartments(false)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-900 hover:underline"
+                          >
+                            <IconRefresh size={13} />
+                            <span>Refresh status</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="rounded border border-line bg-slate-50/70 p-3 text-xs space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                              <IconLock size={13} className="text-ink-muted" />
+                              <span>Device biometrics locked</span>
+                            </span>
+                            <span className="text-[11px] text-ink-muted">Admin approval required</span>
+                          </div>
+                          <p className="text-[11px] text-ink-muted">
+                            Switched phones? Request administrator approval to pair a new device.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleRequestBiometricReset}
+                            disabled={processing}
+                            className="btn-secondary w-full text-xs py-1.5"
+                          >
+                            Request device change
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+        </main>
+
+        {/* Feedback / result banner */}
         {resultMessage && (
           <div
-            className={`p-4 rounded-2xl border text-xs space-y-1 animate-in fade-in duration-150 ${
+            role="status"
+            className={`rounded-md border p-3.5 text-xs space-y-1 ${
               resultMessage.type === "success"
-                ? "bg-emerald-50 text-emerald-900 border-emerald-300"
+                ? "bg-emerald-50 text-emerald-950 border-emerald-300"
                 : resultMessage.type === "warning"
-                ? "bg-amber-50 text-amber-900 border-amber-300"
-                : "bg-red-50 text-red-900 border-red-300"
+                ? "bg-amber-50 text-amber-950 border-amber-300"
+                : "bg-red-50 text-red-950 border-red-300"
             }`}
           >
-            <p className="font-bold text-sm">{resultMessage.title}</p>
+            <p className="font-semibold text-sm">{resultMessage.title}</p>
             <p className="opacity-90">{resultMessage.detail}</p>
           </div>
         )}
       </div>
 
       {/* Footer */}
-      <div className="text-center text-gray-400 text-xs py-3">
-        <span>Employee Attendance &amp; Geofenced Clock-In</span>
-      </div>
+      <footer className="max-w-md w-full mx-auto flex items-center justify-between text-xs text-ink-muted py-3 border-t border-line">
+        <span>Attendance Operations</span>
+        <Link href="/login" className="font-medium text-ink-muted hover:text-brand hover:underline">
+          Admin sign in
+        </Link>
+      </footer>
     </div>
   );
 }

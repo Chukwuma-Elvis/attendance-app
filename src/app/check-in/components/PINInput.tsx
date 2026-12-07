@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback } from "react";
+import { IconCheck, IconKey } from "@/components/ui/Icons";
 
 type PINInputProps = {
   pinInput: string;
@@ -10,8 +11,6 @@ type PINInputProps = {
   setResultMessage: (msg: { type: "success" | "error" | "warning"; title: string; detail: string } | null) => void;
 };
 
-const STATUSES = ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const;
-
 const PINInput = memo(function PINInput({
   pinInput,
   showPinInput,
@@ -19,12 +18,13 @@ const PINInput = memo(function PINInput({
   setPinInput,
   setResultMessage,
 }: PINInputProps) {
-  const isValidPin = useMemo(() => /^\d{6}$/.test(pinInput), [pinInput]);
-
-  const handlePinChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/\D/g, "").slice(0, 6);
-    setPinInput(val);
-  }, [setPinInput]);
+  const handlePinChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = e.target.value.replace(/\D/g, "").slice(0, 6);
+      setPinInput(val);
+    },
+    [setPinInput]
+  );
 
   const handleToggleShow = useCallback(() => {
     setShowPinInput(!showPinInput);
@@ -36,45 +36,51 @@ const PINInput = memo(function PINInput({
   }, [setPinInput]);
 
   return (
-    <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 space-y-2.5">
+    <div className="rounded border border-line bg-slate-50/70 p-3.5 space-y-2.5">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-          <span>🔢</span> Enter 6-Digit PIN
+        <label className="text-xs font-medium text-ink inline-flex items-center gap-1.5">
+          <IconKey size={14} className="text-brand" />
+          <span>6-digit PIN</span>
         </label>
         {pinInput.length > 0 && (
           <button
             type="button"
             onClick={handleToggleShow}
-            className="text-[11px] text-indigo-700 hover:underline font-medium"
+            className="text-xs text-brand hover:text-brand-hover hover:underline font-medium"
           >
             {showPinInput ? "Hide PIN" : "Show PIN"}
           </button>
         )}
       </div>
-      <div className="relative">
-        <input
-          type={showPinInput ? "text" : "password"}
-          maxLength={6}
-          inputMode="numeric"
-          pattern="[0-9]*"
-          placeholder="••••••"
-          value={pinInput}
-          onChange={handlePinChange}
-          className="input w-full text-center tracking-[0.45em] sm:tracking-[0.55em] text-2xl font-mono font-bold bg-white border-indigo-300 focus:border-indigo-500 shadow-2xs h-13 sm:h-14"
-          autoComplete="one-time-code"
-        />
-      </div>
-      <div className="flex items-center justify-between text-[11px] text-indigo-800 px-1">
-        <span>
-          {pinInput.length === 6
-            ? "✓ Ready to check in or out"
-            : `Enter your 6 digits (${pinInput.length}/6)`}
+
+      <input
+        type={showPinInput ? "text" : "password"}
+        maxLength={6}
+        inputMode="numeric"
+        pattern="[0-9]*"
+        placeholder="000000"
+        value={pinInput}
+        onChange={handlePinChange}
+        className="input w-full text-center tracking-[0.45em] text-xl font-mono num font-semibold h-12"
+        autoComplete="one-time-code"
+      />
+
+      <div className="flex items-center justify-between text-xs text-ink-muted">
+        <span className="inline-flex items-center gap-1 num">
+          {pinInput.length === 6 ? (
+            <>
+              <IconCheck size={13} className="text-signal-okText" />
+              <span className="text-signal-okText font-medium">Ready to verify</span>
+            </>
+          ) : (
+            <span>{pinInput.length} / 6 digits entered</span>
+          )}
         </span>
         {pinInput.length > 0 && (
           <button
             type="button"
             onClick={handleClear}
-            className="text-gray-400 hover:text-red-600 transition font-medium"
+            className="text-ink-muted hover:text-red-700 font-medium"
           >
             Clear
           </button>

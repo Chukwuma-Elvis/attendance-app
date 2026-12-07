@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { dayHeaderLabel, shiftDate, todayISO, STATUS_BUTTON_COLORS } from "@/lib/utils/optimization";
+import { IconClock, IconKey, IconX } from "@/components/ui/Icons";
 
 type Row = {
   employeeId: string;
@@ -31,17 +32,17 @@ type PendingChange = {
 const STATUSES = ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const;
 
 const STATUS_COLORS: Record<string, string> = {
-  PRESENT: "bg-green-50 text-green-700 border-green-300 focus:ring-green-500",
-  LATE: "bg-amber-50 text-amber-700 border-amber-300 focus:ring-amber-500",
-  ABSENT: "bg-red-50 text-red-700 border-red-300 focus:ring-red-500",
-  EXCUSED: "bg-purple-50 text-purple-700 border-purple-300 focus:ring-purple-500",
+  PRESENT: "bg-emerald-50 text-emerald-800 border-emerald-300 focus:ring-emerald-500",
+  LATE: "bg-amber-50 text-amber-800 border-amber-300 focus:ring-amber-500",
+  ABSENT: "bg-red-50 text-red-800 border-red-300 focus:ring-red-500",
+  EXCUSED: "bg-slate-100 text-slate-800 border-slate-300 focus:ring-slate-500",
 };
 
 const STATUS_SELECT_COLORS: Record<string, string> = {
-  PRESENT: "bg-green-50 text-green-700 border-green-300 focus:ring-green-500",
-  LATE: "bg-amber-50 text-amber-700 border-amber-300 focus:ring-amber-500",
-  ABSENT: "bg-red-50 text-red-700 border-red-300 focus:ring-red-500",
-  EXCUSED: "bg-purple-50 text-purple-700 border-purple-300 focus:ring-purple-500",
+  PRESENT: "bg-emerald-50 text-emerald-800 border-emerald-300 focus:ring-emerald-500",
+  LATE: "bg-amber-50 text-amber-800 border-amber-300 focus:ring-amber-500",
+  ABSENT: "bg-red-50 text-red-800 border-red-300 focus:ring-red-500",
+  EXCUSED: "bg-slate-100 text-slate-800 border-slate-300 focus:ring-slate-500",
 };
 
 function formatClock(iso?: string | null) {
@@ -55,8 +56,8 @@ function formatClock(iso?: string | null) {
 }
 
 function statusSelectClasses(status: string | null) {
-  const colors = status ? STATUS_SELECT_COLORS[status] : "bg-white text-gray-900 border-gray-300 focus:ring-brand";
-  return `rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${colors}`;
+  const colors = status ? STATUS_SELECT_COLORS[status] : "bg-surface text-ink border-line-strong focus:ring-brand/20";
+  return `rounded border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 ${colors}`;
 }
 
 export default function AttendancePage() {
@@ -209,61 +210,58 @@ export default function AttendancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="card">
+      <div className="panel">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-wider font-semibold text-gray-500">Mark Attendance</p>
+            <p className="text-xs font-medium text-ink-muted">Mark attendance</p>
             <div className="flex items-center gap-2 sm:gap-3 mt-1">
               <button
                 onClick={() => setDate((d) => shiftDate(d, -1))}
                 aria-label="Previous day"
-                className="btn-secondary text-lg px-3 py-1 shrink-0"
+                className="btn-secondary text-base px-2.5 py-1 shrink-0"
               >
                 ‹
               </button>
-              <h1 className="text-lg sm:text-3xl font-bold text-brand">{dayHeaderLabel(date)}</h1>
+              <h1 className="text-lg sm:text-2xl font-semibold tracking-tight text-ink">{dayHeaderLabel(date)}</h1>
               <button
                 onClick={() => setDate((d) => shiftDate(d, 1))}
                 aria-label="Next day"
-                className="btn-secondary text-lg px-3 py-1 shrink-0"
+                className="btn-secondary text-base px-2.5 py-1 shrink-0"
               >
                 ›
               </button>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <input type="date" className="input text-xs sm:text-sm font-medium" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="input text-xs sm:text-sm font-mono num font-medium" value={date} onChange={(e) => setDate(e.target.value)} />
             <button className="btn-primary text-xs sm:text-sm" onClick={save} disabled={saving || !hasChanges}>
-              {saving ? "Saving..." : "Save"}
+              {saving ? "Saving..." : "Save changes"}
             </button>
-            {savedMsg && <span className="text-xs sm:text-sm text-green-600 font-semibold">{savedMsg}</span>}
+            {savedMsg && <span className="text-xs sm:text-sm text-signal-okText font-medium">{savedMsg}</span>}
           </div>
         </div>
       </div>
       {highlightedEmployeeId && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 text-xs px-4 py-3 rounded-xl flex items-center justify-between flex-wrap gap-2 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            <span className="text-base">📌</span>
-            <div>
-              <span className="font-bold">Focused Attendance Record:</span>{' '}
-              <span>
-                Viewing attendance on <strong>{date}</strong> for the highlighted employee (navigated from Itemized Deductions).
-              </span>
-            </div>
+        <div className="bg-amber-50 border border-amber-200 text-amber-950 text-xs px-4 py-3 rounded-md flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <span className="font-semibold">Focused attendance record:</span>{" "}
+            <span>
+              Viewing <span className="font-mono num font-medium">{date}</span> for the selected employee from itemized deductions.
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <Link
               href={`/admin/month-summary?month=${date.slice(0, 7)}&view=deductions`}
-              className="text-amber-800 underline hover:text-amber-950 font-semibold"
+              className="text-amber-900 underline hover:text-ink font-medium"
             >
-              &larr; Back to Itemized Deductions
+              Back to itemized deductions
             </Link>
             <button
               onClick={() => setHighlightedEmployeeId(null)}
-              className="text-amber-600 hover:text-amber-900 font-bold ml-1 text-sm leading-none"
-              title="Dismiss highlight"
+              className="text-amber-700 hover:text-amber-950 p-0.5 rounded"
+              aria-label="Dismiss highlight"
             >
-              &times;
+              <IconX size={14} />
             </button>
           </div>
         </div>
@@ -334,15 +332,14 @@ export default function AttendancePage() {
           <button
             type="button"
             onClick={toggleShowTimes}
-            className={`btn text-xs !py-1.5 !px-3 font-medium flex items-center gap-1.5 border transition-all ${
+            className={`btn text-xs !py-1.5 !px-3 font-medium border ${
               showTimes
-                ? "bg-brand/10 text-brand border-brand/30 hover:bg-brand/20"
-                : "bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200"
+                ? "bg-brand-soft text-brand border-brand-border hover:bg-emerald-50"
+                : "bg-surface text-ink-muted border-line-strong hover:bg-slate-50"
             }`}
           >
-            <span>⏱️</span>
-            <span>{showTimes ? "Hide Check-In / Out Times" : "Show Check-In / Out Times"}</span>
-            <span className="text-[10px]">{showTimes ? "◂" : "▸"}</span>
+            <IconClock size={14} />
+            <span>{showTimes ? "Hide check-in / out times" : "Show check-in / out times"}</span>
           </button>
         </div>
 
@@ -354,16 +351,16 @@ export default function AttendancePage() {
                 <th className="min-w-[100px]">Role</th>
                 <th className="min-w-[180px]">
                   <div className="flex items-center justify-between gap-2">
-                    <span>Status (Manual Override)</span>
+                    <span>Status (manual override)</span>
                     {!showTimes && (
                       <button
                         type="button"
                         onClick={toggleShowTimes}
-                        className="text-xs font-normal text-brand hover:underline flex items-center gap-0.5 shrink-0"
-                        title="Expand Check-In and Check-Out columns"
+                        className="text-xs font-medium text-brand hover:underline inline-flex items-center gap-1 shrink-0"
+                        title="Expand check-in and check-out columns"
                       >
-                        <span>⏱️ Times</span>
-                        <span>▸</span>
+                        <IconClock size={13} />
+                        <span>Times</span>
                       </button>
                     )}
                   </div>
@@ -415,12 +412,12 @@ export default function AttendancePage() {
                         : "hover:bg-gray-50"
                     }`}
                   >
-                    <td className="font-medium text-gray-900">
+                    <td className="font-medium text-ink">
                       <div className="flex items-center gap-2">
                         <span>{r.name}</span>
                         {isHighlighted && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900 animate-pulse">
-                            Focused Mark
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-200 text-amber-950">
+                            Focused
                           </span>
                         )}
                       </div>
@@ -452,51 +449,51 @@ export default function AttendancePage() {
                       <td className="w-28 text-center whitespace-nowrap">
                         {r.checkInTime ? (
                           <span
-                            className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono ${
+                            className={`inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded text-xs font-medium font-mono num ${
                               r.checkInMethod === "BIOMETRIC_MOBILE"
-                                ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                 : r.checkInMethod === "PIN_MOBILE"
-                                ? "bg-purple-100 text-purple-800 border border-purple-200"
-                                : "bg-gray-100 text-gray-700 border border-gray-200"
+                                ? "bg-brand-soft text-brand border border-brand-border"
+                                : "bg-slate-100 text-ink-muted border border-line"
                             }`}
                             title={
                               r.checkInMethod === "BIOMETRIC_MOBILE"
-                                ? "Verified with Phone Biometric + GPS"
+                                ? "Verified with device biometrics and GPS"
                                 : r.checkInMethod === "PIN_MOBILE"
-                                ? "Verified with 6-Digit PIN + GPS"
-                                : "Check-In"
+                                ? "Verified with 6-digit PIN and GPS"
+                                : "Check-in"
                             }
                           >
-                            {formatClock(r.checkInTime)}
-                            {r.checkInMethod === "PIN_MOBILE" && <span className="ml-1 text-[10px]">🔢</span>}
+                            <span>{formatClock(r.checkInTime)}</span>
+                            {r.checkInMethod === "PIN_MOBILE" && <IconKey size={11} />}
                           </span>
                         ) : (
-                          <span className="text-gray-300 font-mono text-xs">—</span>
+                          <span className="text-slate-300 font-mono text-xs">—</span>
                         )}
                       </td>
                       <td className="w-28 text-center whitespace-nowrap">
                         {r.checkOutTime ? (
                           <span
-                            className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono ${
+                            className={`inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded text-xs font-medium font-mono num ${
                               r.checkOutMethod === "BIOMETRIC_MOBILE"
-                                ? "bg-indigo-100 text-indigo-800 border border-indigo-200"
+                                ? "bg-slate-100 text-ink border border-line-strong"
                                 : r.checkOutMethod === "PIN_MOBILE"
-                                ? "bg-purple-100 text-purple-800 border border-purple-200"
-                                : "bg-gray-100 text-gray-700 border border-gray-200"
+                                ? "bg-brand-soft text-brand border border-brand-border"
+                                : "bg-slate-100 text-ink-muted border border-line"
                             }`}
                             title={
                               r.checkOutMethod === "BIOMETRIC_MOBILE"
-                                ? "Verified with Phone Biometric + GPS"
+                                ? "Verified with device biometrics and GPS"
                                 : r.checkOutMethod === "PIN_MOBILE"
-                                ? "Verified with 6-Digit PIN + GPS"
-                                : "Check-Out"
+                                ? "Verified with 6-digit PIN and GPS"
+                                : "Check-out"
                             }
                           >
-                            {formatClock(r.checkOutTime)}
-                            {r.checkOutMethod === "PIN_MOBILE" && <span className="ml-1 text-[10px]">🔢</span>}
+                            <span>{formatClock(r.checkOutTime)}</span>
+                            {r.checkOutMethod === "PIN_MOBILE" && <IconKey size={11} />}
                           </span>
                         ) : (
-                          <span className="text-gray-300 font-mono text-xs">—</span>
+                          <span className="text-slate-300 font-mono text-xs">—</span>
                         )}
                       </td>
                     </>
