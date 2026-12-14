@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { ensureAutoAbsentMarksForDepartment } from "@/lib/auto-absent";
 import {
   fetchDepartmentSchedulePeriods,
   getActiveScheduleForDate,
@@ -37,6 +38,10 @@ export async function GET(req: NextRequest) {
   const from = new Date(Date.UTC(year, month - 1, 1));
   const totalDaysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const to = new Date(Date.UTC(year, month - 1, totalDaysInMonth));
+
+  await ensureAutoAbsentMarksForDepartment(session.departmentId).catch((err) =>
+    console.error("[auto-absent] month-summary check error:", err)
+  );
 
   const [employees, rules, monthInfractions, monthSchedulePeriods] = await Promise.all([
     prisma.employee.findMany({

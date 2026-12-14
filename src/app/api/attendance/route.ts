@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { queuePendingChange } from "@/lib/approvals";
+import { ensureAutoAbsentMarksForDepartment } from "@/lib/auto-absent";
 import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 
 // Statuses that carry a cash deduction - these are the ones the assistant
@@ -25,6 +26,10 @@ export async function GET(req: NextRequest) {
   }
   const date = new Date(dateParam);
   const dayOfWeek = date.getUTCDay();
+
+  await ensureAutoAbsentMarksForDepartment(session.departmentId).catch((err) =>
+    console.error("[auto-absent] attendance check error:", err)
+  );
 
   const [employees, periods] = await Promise.all([
     prisma.employee.findMany({

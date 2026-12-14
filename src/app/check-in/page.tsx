@@ -19,6 +19,7 @@ import {
   IconRefresh,
   IconShieldCheck,
 } from "@/components/ui/Icons";
+import EmployeeMonthHistory from "./components/EmployeeMonthHistory";
 
 type DepartmentInfo = {
   id: string;
@@ -96,6 +97,7 @@ export default function MobileCheckInPage() {
   const [authMode, setAuthMode] = useState<"BIOMETRIC" | "PIN">("BIOMETRIC");
   const [pinInput, setPinInput] = useState<string>("");
   const [showPinInput, setShowPinInput] = useState<boolean>(false);
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
 
   // Live clock
   const [currentTime, setCurrentTime] = useState("");
@@ -539,6 +541,7 @@ export default function MobileCheckInPage() {
             : "Checked out",
         detail: checkData.message,
       });
+      setHistoryRefreshKey((k) => k + 1);
     } catch (err: any) {
       console.error(err);
       setResultMessage({
@@ -643,6 +646,7 @@ export default function MobileCheckInPage() {
         detail: checkData.message,
       });
       setPinInput("");
+      setHistoryRefreshKey((k) => k + 1);
     } catch (err: any) {
       console.error(err);
       setResultMessage({
@@ -789,6 +793,14 @@ export default function MobileCheckInPage() {
               </div>
             )}
           </section>
+
+          {/* Employee monthly attendance history */}
+          {activeEmp && (
+            <EmployeeMonthHistory
+              employeeId={activeEmp.id}
+              refreshKey={historyRefreshKey}
+            />
+          )}
 
           {/* Location verification */}
           {activeEmp && (

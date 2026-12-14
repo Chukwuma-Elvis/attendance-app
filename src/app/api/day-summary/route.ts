@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { ensureAutoAbsentMarksForDepartment } from "@/lib/auto-absent";
 import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 
 // GET /api/day-summary?date=2026-09-06
@@ -20,6 +21,10 @@ export async function GET(req: NextRequest) {
   }
   const date = new Date(dateParam);
   const dayOfWeek = date.getUTCDay();
+
+  await ensureAutoAbsentMarksForDepartment(session.departmentId).catch((err) =>
+    console.error("[auto-absent] day-summary check error:", err)
+  );
 
   const [employees, rules, dayInfractions, periods] = await Promise.all([
     prisma.employee.findMany({

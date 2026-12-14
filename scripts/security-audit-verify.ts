@@ -5,6 +5,7 @@
 
 import { isValidId, safeErrorResponse } from "../src/lib/validation";
 import { resolveWorkingDaysForDate, type SchedulePeriodWithAssignments } from "../src/lib/schedule";
+import { hasCheckInWindowClosed } from "../src/lib/auto-absent";
 import nextConfig from "../next.config.mjs";
 import fs from "fs";
 import path from "path";
@@ -186,6 +187,66 @@ async function run() {
   assert(purgeRoute.includes("date: { lt: todayUTC }"), "purge-deductions strictly restricts deletion to date < todayUTC");
   assert(purgeRoute.includes('status: { in: ["LATE", "ABSENT"] }'), "purge-deductions preserves PRESENT and EXCUSED attendance history");
   assert(purgeRoute.includes("prisma.$transaction"), "purge-deductions executes atomically inside a Prisma transaction");
+
+  // ---------------------------------------------------------------------------
+  // TEST 9: Auto-Absent Window Closure & Employee History Security (R1, R3, N1, N2)
+  // ---------------------------------------------------------------------------
+  console.log("\n[TEST 9] Verifying Auto-Absent Window Closure & History Endpoint Security...");
+  const beforeClose = hasCheckInWindowClosed({
+    currentDateStr: "2026-12-14",
+    currentTimeStr: "12:59",
+    checkInStart: "07:00",
+    checkInEnd: "13:00",
+    checkOutStart: "16:30",
+    checkOutEnd: "21:00",
+  });
+  assert(beforeClose.closed === false, "Daytime shift is NOT closed before checkInEndTime");
+
+  const afterClose = hasCheckInWindowClosed({
+    currentDateStr: "2026-12-14",
+    currentTimeStr: "13:01",
+    checkInStart: "07:00",
+    checkInEnd: "13:00",
+    checkOutStart: "16:30",
+    checkOutEnd: "21:00",
+  });
+  assert(
+    afterClose.closed === true && afterClose.shiftDateStr === "2026-12-14",
+    "Daytime shift IS closed after checkInEndTime on same date"
+  );
+
+  const overnightOpen = hasCheckInWindowClosed({
+    currentDateStr: "2026-12-14",
+    currentTimeStr: "23:30",
+    checkInStart: "20:00",
+    checkInEnd: "01:00",
+    checkOutStart: "04:00",
+    checkOutEnd: "07:00",
+  });
+  assert(overnightOpen.closed === false, "Overnight shift is NOT closed while check-in window is open");
+
+  const overnightClosed = hasCheckInWindowClosed({
+    currentDateStr: "2026-12-15",
+    currentTimeStr: "02:00",
+    checkInStart: "20:00",
+    checkInEnd: "01:00",
+    checkOutStart: "04:00",
+    checkOutEnd: "07:00",
+  });
+  assert(
+    overnightClosed.closed === true && overnightClosed.shiftDateStr === "2026-12-14",
+    "Overnight shift IS closed after 01:00 and maps back to previous shift date"
+  );
+
+  const autoAbsentLib = fs.readFileSync(path.join(process.cwd(), "src/lib/auto-absent.ts"), "utf-8");
+  assert(autoAbsentLib.includes("skipDuplicates: true"), "auto-absent uses skipDuplicates: true to never overwrite existing marks");
+
+  const historyRoute = fs.readFileSync(path.join(process.cwd(), "src/app/api/check-in/history/route.ts"), "utf-8");
+  assert(historyRoute.includes("isValidId"), "check-in/history enforces isValidId parameter validation");
+  assert(historyRoute.includes("checkRateLimit"), "check-in/history enforces rate limiting");
+  assert(historyRoute.includes("safeErrorResponse"), "check-in/history uses safeErrorResponse");
+  assert(!historyRoute.includes("pinHash"), "check-in/history never selects or leaks pinHash");
+  assert(!historyRoute.includes("venueLatitude"), "check-in/history never leaks venue GPS coordinates");
 
   // ---------------------------------------------------------------------------
   // RESULTS SUMMARY

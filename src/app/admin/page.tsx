@@ -1,6 +1,7 @@
 import { computeDeductions } from "@/lib/deductions";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { ensureAutoAbsentMarksForDepartment } from "@/lib/auto-absent";
 import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 import { redirect } from "next/navigation";
 import WeeklyAttendanceTable, { type WeekRow } from "./WeeklyAttendanceTable";
@@ -18,6 +19,10 @@ function toISODateUTC(d: Date) {
 export default async function DashboardPage() {
   const session = await getSession();
   if (!session) redirect("/login");
+
+  await ensureAutoAbsentMarksForDepartment(session.departmentId).catch((err) =>
+    console.error("[auto-absent] dashboard check error:", err)
+  );
 
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
