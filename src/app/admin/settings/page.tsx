@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { IconClock, IconMapPin, IconMoon, IconReceipt } from "@/components/ui/Icons";
+import { IconAlertTriangle, IconClock, IconMapPin, IconMoon, IconReceipt, IconTrash } from "@/components/ui/Icons";
 import { isOvernightDepartment } from "@/lib/geo";
 
 type Rule = { id: string; key: string; label: string; amount: number };
@@ -35,6 +35,73 @@ export default function SettingsPage() {
   const [savingDept, setSavingDept] = useState(false);
   const [deptMessage, setDeptMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [detectingGps, setDetectingGps] = useState(false);
+
+  // Owner-only clean-slate purge state
+  const [sessionRole, setSessionRole] = useState<"OWNER" | "ASSISTANT" | null>(null);
+  const [purgePreview, setPurgePreview] = useState<{
+    cutoffDate: string;
+    departmentName: string;
+    confirmPhrase: string;
+    preview: {
+      infractions: number;
+      lateOrAbsentAttendance: number;
+      stalePendingApprovals: number;
+      preservedPresentOrExcused: number;
+    };
+  } | null>(null);
+  const [loadingPurgePreview, setLoadingPurgePreview] = useState(false);
+  const [purgeConfirmInput, setPurgeConfirmInput] = useState("");
+  const [purging, setPurging] = useState(false);
+  const [purgeResult, setPurgeResult] = useState<{ text: string; error?: boolean } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setSessionRole(data?.role ?? null))
+      .catch(() => setSessionRole(null));
+  }, []);
+
+  async function loadPurgePreview() {
+    setLoadingPurgePreview(true);
+    setPurgeResult(null);
+    try {
+      const res = await fetch("/api/admin/purge-deductions");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPurgeResult({ text: data.error || "Failed to load purge preview.", error: true });
+        return;
+      }
+      setPurgePreview(data);
+    } finally {
+      setLoadingPurgePreview(false);
+    }
+  }
+
+  async function executePurge(e: React.FormEvent) {
+    e.preventDefault();
+    if (!purgePreview || purgeConfirmInput.trim() !== purgePreview.confirmPhrase) return;
+    setPurging(true);
+    setPurgeResult(null);
+    try {
+      const res = await fetch("/api/admin/purge-deductions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmPhrase: purgeConfirmInput.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPurgeResult({ text: data.error || "Failed to purge prior deductions.", error: true });
+        return;
+      }
+      setPurgeResult({
+        text: `Clean slate applied (cutoff ${data.cutoffDate}): deleted ${data.deleted.infractions} infraction(s), ${data.deleted.lateOrAbsentAttendance} late/absent mark(s), and ${data.deleted.stalePendingApprovals} stale pending approval(s).`,
+      });
+      setPurgeConfirmInput("");
+      await loadPurgePreview();
+    } finally {
+      setPurging(false);
+    }
+  }
 
   const isOvernight = deptSettings
     ? isOvernightDepartment({
@@ -518,6 +585,111 @@ export default function SettingsPage() {
           </table>
         </div>
       </div>
+
+      {/* SECTION 4: OWNER-ONLY CLEAN-SLATE DEDUCTIONS PURGE */}
+      {sessionRole === "OWNER" && (
+        <section className="panel border-red-200 space-y-4">
+          <div className="border-b border-red-100 pb-3">
+            <h2 className="section-title text-red-900 flex items-center gap-2">
+              <IconAlertTriangle size={16} className="text-red-700" />
+              <span>Clean-slate deductions purge</span>
+            </h2>
+            <p className="text-xs text-ink-muted mt-0.5">
+              Permanently delete all infraction records, late/absent attendance marks, and stale pending deduction approvals prior to today (UTC) for{" "}
+              <span className="font-medium text-ink">{deptSettings?.name || "this department"}</span>. Present and excused attendance records and all records from today onward are preserved.
+            </p>
+          </div>
+
+          {purgeResult && (
+            <div
+              role="status"
+              className={`rounded border px-3.5 py-2.5 text-xs font-medium ${
+                purgeResult.error
+                  ? "bg-red-50 text-red-900 border-red-200"
+                  : "bg-emerald-50 text-emerald-950 border-emerald-200"
+              }`}
+            >
+              {purgeResult.text}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={loadPurgePreview}
+              disabled={loadingPurgePreview}
+              className="btn-secondary text-xs"
+            >
+              {loadingPurgePreview ? "Calculating counts..." : purgePreview ? "Refresh preview counts" : "Preview records to purge"}
+            </button>
+            {purgePreview && (
+              <span className="text-xs font-mono num text-ink-muted">
+                Cutoff: before {purgePreview.cutoffDate} (UTC)
+              </span>
+            )}
+          </div>
+
+          {purgePreview && (
+            <form onSubmit={executePurge} className="space-y-4 pt-1">
+              <div className="metric-strip grid-cols-2 sm:grid-cols-4">
+                <div className="p-3">
+                  <p className="text-xs text-ink-muted">Infractions to delete</p>
+                  <p className="text-lg font-mono num font-semibold text-red-700 mt-0.5">
+                    {purgePreview.preview.infractions}
+                  </p>
+                </div>
+                <div className="p-3">
+                  <p className="text-xs text-ink-muted">Late / Absent to delete</p>
+                  <p className="text-lg font-mono num font-semibold text-red-700 mt-0.5">
+                    {purgePreview.preview.lateOrAbsentAttendance}
+                  </p>
+                </div>
+                <div className="p-3">
+                  <p className="text-xs text-ink-muted">Stale pending approvals</p>
+                  <p className="text-lg font-mono num font-semibold text-amber-800 mt-0.5">
+                    {purgePreview.preview.stalePendingApprovals}
+                  </p>
+                </div>
+                <div className="p-3">
+                  <p className="text-xs text-ink-muted">Present / Excused kept</p>
+                  <p className="text-lg font-mono num font-semibold text-emerald-800 mt-0.5">
+                    {purgePreview.preview.preservedPresentOrExcused}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded border border-red-200 bg-red-50/50 p-3.5 space-y-3">
+                <div>
+                  <label htmlFor="purge-confirm-input" className="field-label text-red-900">
+                    Type <code className="font-mono font-semibold">{purgePreview.confirmPhrase}</code> to confirm irreversible deletion
+                  </label>
+                  <input
+                    id="purge-confirm-input"
+                    className="input w-full sm:max-w-sm font-mono text-xs"
+                    placeholder={purgePreview.confirmPhrase}
+                    value={purgeConfirmInput}
+                    onChange={(e) => setPurgeConfirmInput(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={
+                    purging ||
+                    purgeConfirmInput.trim() !== purgePreview.confirmPhrase ||
+                    (purgePreview.preview.infractions === 0 &&
+                      purgePreview.preview.lateOrAbsentAttendance === 0 &&
+                      purgePreview.preview.stalePendingApprovals === 0)
+                  }
+                  className="btn-danger text-xs"
+                >
+                  <IconTrash size={14} />
+                  <span>{purging ? "Purging records..." : "Purge prior infractions & deductions"}</span>
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      )}
     </div>
   );
 }

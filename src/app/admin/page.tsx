@@ -1,6 +1,7 @@
 import { computeDeductions } from "@/lib/deductions";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 import { redirect } from "next/navigation";
 import WeeklyAttendanceTable, { type WeekRow } from "./WeeklyAttendanceTable";
 
@@ -32,7 +33,7 @@ export default async function DashboardPage() {
   });
   const weekEnd = weekDates[6];
 
-  const [employeeCount, monthBreakdown, weekEmployees] = await Promise.all([
+  const [employeeCount, monthBreakdown, weekEmployees, weekSchedulePeriods] = await Promise.all([
     prisma.employee.count({ where: { active: true, departmentId: session.departmentId } }),
     computeDeductions({ departmentId: session.departmentId, from: monthStart, to: monthEnd }),
     prisma.employee.findMany({
@@ -40,6 +41,7 @@ export default async function DashboardPage() {
       orderBy: { name: "asc" },
       include: { attendance: { where: { date: { gte: weekStart, lte: weekEnd } } } },
     }),
+    fetchDepartmentSchedulePeriods(session.departmentId, weekStart, weekEnd),
   ]);
 
   const totalAbsences = monthBreakdown.reduce((s, b) => s + b.absent, 0);
@@ -71,7 +73,8 @@ export default async function DashboardPage() {
         // An actual recorded status (e.g. someone added despite not normally
         // being on duty) always wins over the schedule-based "Off" default.
         if (status && status !== "OFF_DAY") return { key, status: status as WeekRow["days"][number]["status"] };
-        if (!e.workingDays.includes(dow)) return { key, status: "OFF" as const };
+        const effectiveDays = resolveWorkingDaysForDate(e.workingDays, e.id, d, weekSchedulePeriods);
+        if (!effectiveDays.includes(dow)) return { key, status: "OFF" as const };
         return { key, status: null };
       }),
     };

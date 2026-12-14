@@ -1,26 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import {
+  fetchDepartmentSchedulePeriods,
+  getActiveScheduleForDate,
+  toUTCDateOnly,
+} from "@/lib/schedule";
 
 export async function GET() {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Not authenticated." }, { status: 401 });
   }
-  const employees = await prisma.employee.findMany({
-    where: { departmentId: session.departmentId },
-    orderBy: { name: "asc" },
-    include: {
-      _count: {
-        select: { biometricCredentials: true },
+  const todayUTC = toUTCDateOnly(new Date());
+  const [employees, activePeriods] = await Promise.all([
+    prisma.employee.findMany({
+      where: { departmentId: session.departmentId },
+      orderBy: { name: "asc" },
+      include: {
+        _count: {
+          select: { biometricCredentials: true },
+        },
       },
-    },
-  });
+    }),
+    fetchDepartmentSchedulePeriods(session.departmentId, todayUTC, todayUTC),
+  ]);
+
   return NextResponse.json(
-    employees.map(({ pinHash, ...safeEmployee }) => ({
-      ...safeEmployee,
-      hasPinSet: Boolean(pinHash),
-    }))
+    employees.map(({ pinHash, ...safeEmployee }) => {
+      const activeSchedule = getActiveScheduleForDate(safeEmployee.id, todayUTC, activePeriods);
+      return {
+        ...safeEmployee,
+        hasPinSet: Boolean(pinHash),
+        activeSchedule,
+      };
+    })
   );
 }
 

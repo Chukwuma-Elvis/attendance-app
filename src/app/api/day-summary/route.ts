@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 
 // GET /api/day-summary?date=2026-09-06
 // Returns everyone on duty that date with their attendance status (reusing
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
   const date = new Date(dateParam);
   const dayOfWeek = date.getUTCDay();
 
-  const [employees, rules, dayInfractions] = await Promise.all([
+  const [employees, rules, dayInfractions, periods] = await Promise.all([
     prisma.employee.findMany({
       where: { active: true, departmentId: session.departmentId },
       orderBy: { name: "asc" },
@@ -31,11 +32,14 @@ export async function GET(req: NextRequest) {
       where: { date, employee: { departmentId: session.departmentId } },
       include: { employee: true },
     }),
+    fetchDepartmentSchedulePeriods(session.departmentId, date, date),
   ]);
 
   const ruleByKey = Object.fromEntries(rules.map((r) => [r.key, r]));
 
-  const onDuty = employees.filter((e) => e.workingDays.includes(dayOfWeek) || e.attendance.length > 0);
+  const onDuty = employees.filter(
+    (e) => resolveWorkingDaysForDate(e.workingDays, e.id, date, periods).includes(dayOfWeek) || e.attendance.length > 0
+  );
 
   const rows = onDuty.map((e) => ({
     employeeId: e.id,

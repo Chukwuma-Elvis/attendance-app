@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconAlertTriangle, IconCalendar, IconClock, IconFingerprint, IconKey, IconSettings, IconShieldCheck } from "@/components/ui/Icons";
+import Link from "next/link";
+import { IconAlertTriangle, IconCalendar, IconCalendarRange, IconClock, IconFingerprint, IconKey, IconSettings, IconShieldCheck } from "@/components/ui/Icons";
 
 type Employee = {
   id: string;
@@ -18,6 +19,13 @@ type Employee = {
   customCheckOutEndTime?: string | null;
   pinCheckInAllowed?: boolean;
   hasPinSet?: boolean;
+  activeSchedule?: {
+    id: string;
+    name: string;
+    validFrom: string;
+    validTo: string;
+    workingDays: number[];
+  } | null;
   department?: {
     checkInStartTime?: string;
     checkInCutoffTime?: string;
@@ -234,7 +242,13 @@ export default function EmployeeCalendarModal({
   for (let day = 1; day <= totalDaysInMonth; day++) {
     const dateStr = `${yearNum}-${String(monthNum).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const dayOfWeek = (firstDayOfWeek + day - 1) % 7;
-    const isWorkingDay = employee.workingDays.includes(dayOfWeek);
+    const effectiveWorkingDays =
+      employee.activeSchedule &&
+      dateStr >= employee.activeSchedule.validFrom &&
+      dateStr <= employee.activeSchedule.validTo
+        ? employee.activeSchedule.workingDays
+        : employee.workingDays;
+    const isWorkingDay = effectiveWorkingDays.includes(dayOfWeek);
     const att = attendanceMap.get(dateStr);
     const dayInfractions = infractionsMap.get(dateStr) ?? [];
 
@@ -945,10 +959,47 @@ export default function EmployeeCalendarModal({
               </div>
 
               {/* Weekly Working Days Schedule */}
-              <div className="space-y-2 pt-4 border-t border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-900">Weekly Working Days Schedule</h3>
-                <p className="text-xs text-gray-500">
-                  Select the days this employee is normally scheduled to work. Days not selected are treated as Off Days (marked in grey on the calendar).
+              <div className="space-y-2 pt-4 border-t border-line">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 className="text-sm font-semibold text-ink">Weekly working days schedule</h3>
+                  <Link
+                    href="/admin/schedule"
+                    className="text-xs font-medium text-brand hover:underline inline-flex items-center gap-1"
+                  >
+                    <IconCalendarRange size={13} />
+                    <span>Open schedule builder</span>
+                  </Link>
+                </div>
+
+                {employee.activeSchedule && (
+                  <div className="rounded border border-brand-border bg-brand-soft p-3 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-semibold text-ink">
+                        Active roster: {employee.activeSchedule.name}
+                      </span>
+                      <span className="font-mono num text-[11px] text-brand font-medium">
+                        {employee.activeSchedule.validFrom} to {employee.activeSchedule.validTo}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink-muted">
+                      Active days:{" "}
+                      <span className="font-medium text-ink">
+                        {employee.activeSchedule.workingDays.length > 0
+                          ? DAYS_SCHEDULE.filter((d) =>
+                              employee.activeSchedule!.workingDays.includes(d.n)
+                            )
+                              .map((d) => d.label)
+                              .join(", ")
+                          : "No days assigned (all off)"}
+                      </span>
+                      . Reverts to base working days below after{" "}
+                      <span className="font-mono num">{employee.activeSchedule.validTo}</span>.
+                    </p>
+                  </div>
+                )}
+
+                <p className="text-xs text-ink-muted">
+                  Base working days (used whenever no time-bound roster from the Schedule Builder is active).
                 </p>
                 <div className="flex gap-1.5 flex-wrap pt-1">
                   {DAYS_SCHEDULE.map((d) => {

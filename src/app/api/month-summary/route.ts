@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import {
+  fetchDepartmentSchedulePeriods,
+  getActiveScheduleForDate,
+  resolveWorkingDaysForDate,
+  toUTCDateOnly,
+} from "@/lib/schedule";
 
 function toISODate(d: Date) {
   return d.toISOString().slice(0, 10);
@@ -32,7 +38,7 @@ export async function GET(req: NextRequest) {
   const totalDaysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const to = new Date(Date.UTC(year, month - 1, totalDaysInMonth));
 
-  const [employees, rules, monthInfractions] = await Promise.all([
+  const [employees, rules, monthInfractions, monthSchedulePeriods] = await Promise.all([
     prisma.employee.findMany({
       where: { active: true, departmentId: session.departmentId },
       orderBy: { name: "asc" },
@@ -58,6 +64,7 @@ export async function GET(req: NextRequest) {
       include: { employee: true },
       orderBy: { date: "desc" },
     }),
+    fetchDepartmentSchedulePeriods(session.departmentId, from, to),
   ]);
 
   const ruleMap = Object.fromEntries(rules.map((r) => [r.key, r]));
@@ -108,12 +115,20 @@ export async function GET(req: NextRequest) {
       infMap.set(d, (infMap.get(d) ?? 0) + inf.amount);
     }
 
+    const todayUTC = toUTCDateOnly(new Date());
     const days = daysInMonth.map((d) => {
       const att = attMap.get(d.date);
+      const dayDate = new Date(Date.UTC(year, month - 1, d.dayNum));
+      const effectiveWorkingDays = resolveWorkingDaysForDate(
+        emp.workingDays,
+        emp.id,
+        dayDate,
+        monthSchedulePeriods
+      );
       let status: "PRESENT" | "LATE" | "ABSENT" | "EXCUSED" | "OFF" | null = null;
       if (att) {
         status = att.status === "OFF_DAY" ? "OFF" : (att.status as any);
-      } else if (!emp.workingDays.includes(d.dayOfWeek)) {
+      } else if (!effectiveWorkingDays.includes(d.dayOfWeek)) {
         status = "OFF";
       }
 
@@ -126,6 +141,8 @@ export async function GET(req: NextRequest) {
         infractionAmount: infMap.get(d.date) ?? 0,
       };
     });
+
+    const activeSchedule = getActiveScheduleForDate(emp.id, todayUTC, monthSchedulePeriods);
 
     const offDay = days.filter((d) => d.status === "OFF").length;
 
@@ -140,6 +157,7 @@ export async function GET(req: NextRequest) {
       name: emp.name,
       role: emp.role,
       workingDays: emp.workingDays,
+      activeSchedule,
       present,
       late,
       absent,

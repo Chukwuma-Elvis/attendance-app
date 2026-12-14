@@ -4,6 +4,7 @@
  */
 
 import { isValidId, safeErrorResponse } from "../src/lib/validation";
+import { resolveWorkingDaysForDate, type SchedulePeriodWithAssignments } from "../src/lib/schedule";
 import nextConfig from "../next.config.mjs";
 import fs from "fs";
 import path from "path";
@@ -137,6 +138,54 @@ async function run() {
   assert(!locCheckSource.includes("venueLatitude: department.venueLatitude"), "location-check never leaks venueLatitude");
   assert(!locCheckSource.includes("venueLongitude: department.venueLongitude"), "location-check never leaks venueLongitude");
   assert(locCheckSource.includes("verifyGeofence"), "location-check performs server-side Haversine verification");
+
+  // ---------------------------------------------------------------------------
+  // TEST 7: Time-Bound Schedule Resolution (R2)
+  // ---------------------------------------------------------------------------
+  console.log("\n[TEST 7] Verifying Time-Bound Schedule Resolution (R2)...");
+  const baseDays = [1, 2, 3, 4, 5];
+  const samplePeriods: SchedulePeriodWithAssignments[] = [
+    {
+      id: "sched_old",
+      name: "Older Roster",
+      validFrom: new Date("2026-12-14T00:00:00Z"),
+      validTo: new Date("2026-12-20T00:00:00Z"),
+      createdAt: new Date("2026-12-13T10:00:00Z"),
+      assignments: [{ employeeId: "emp_1", workingDays: [1, 3, 5] }],
+    },
+    {
+      id: "sched_new",
+      name: "Newer Override Roster",
+      validFrom: new Date("2026-12-16T00:00:00Z"),
+      validTo: new Date("2026-12-20T00:00:00Z"),
+      createdAt: new Date("2026-12-14T10:00:00Z"),
+      assignments: [{ employeeId: "emp_1", workingDays: [2, 4, 6] }],
+    },
+  ];
+  const insideOld = resolveWorkingDaysForDate(baseDays, "emp_1", new Date("2026-12-15T00:00:00Z"), samplePeriods);
+  assert(JSON.stringify(insideOld) === JSON.stringify([1, 3, 5]), "Active period overrides base workingDays inside [validFrom, validTo]");
+  const insideOverlap = resolveWorkingDaysForDate(baseDays, "emp_1", new Date("2026-12-18T00:00:00Z"), samplePeriods);
+  assert(JSON.stringify(insideOverlap) === JSON.stringify([2, 4, 6]), "Newer overlapping SchedulePeriod takes precedence over older period");
+  const afterExpiry = resolveWorkingDaysForDate(baseDays, "emp_1", new Date("2026-12-21T00:00:00Z"), samplePeriods);
+  assert(JSON.stringify(afterExpiry) === JSON.stringify(baseDays), "Reverts automatically to base workingDays after validTo expires");
+  const unassignedEmp = resolveWorkingDaysForDate(baseDays, "emp_other", new Date("2026-12-18T00:00:00Z"), samplePeriods);
+  assert(JSON.stringify(unassignedEmp) === JSON.stringify(baseDays), "Unassigned employees retain base workingDays");
+
+  // ---------------------------------------------------------------------------
+  // TEST 8: Schedule & Clean-Slate Purge Security Guardrails (R3, R6, N1, N2)
+  // ---------------------------------------------------------------------------
+  console.log("\n[TEST 8] Auditing Schedule & Clean-Slate Purge API Security Guardrails...");
+  const schedRoute = fs.readFileSync(path.join(process.cwd(), "src/app/api/schedules/route.ts"), "utf-8");
+  assert(schedRoute.includes("getSession"), "schedules/route.ts enforces session authentication");
+  assert(schedRoute.includes("isValidId"), "schedules/route.ts enforces isValidId validation");
+  assert(schedRoute.includes("safeErrorResponse"), "schedules/route.ts uses safeErrorResponse");
+
+  const purgeRoute = fs.readFileSync(path.join(process.cwd(), "src/app/api/admin/purge-deductions/route.ts"), "utf-8");
+  assert(purgeRoute.includes('session.role !== "OWNER"'), "purge-deductions strictly enforces OWNER-only access (403 for ASSISTANT)");
+  assert(purgeRoute.includes("PURGE_CONFIRM_PHRASE"), "purge-deductions enforces typed confirmation phrase");
+  assert(purgeRoute.includes("date: { lt: todayUTC }"), "purge-deductions strictly restricts deletion to date < todayUTC");
+  assert(purgeRoute.includes('status: { in: ["LATE", "ABSENT"] }'), "purge-deductions preserves PRESENT and EXCUSED attendance history");
+  assert(purgeRoute.includes("prisma.$transaction"), "purge-deductions executes atomically inside a Prisma transaction");
 
   // ---------------------------------------------------------------------------
   // RESULTS SUMMARY

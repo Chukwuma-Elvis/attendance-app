@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { safeErrorResponse } from "@/lib/validation";
+import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate, toUTCDateOnly } from "@/lib/schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,7 +50,16 @@ export async function GET() {
       },
     });
 
-    const formatted = departments.map((d) => ({
+    const todayUTC = toUTCDateOnly(new Date());
+    const periodsByDept = new Map(
+      await Promise.all(
+        departments.map(async (d) => [d.id, await fetchDepartmentSchedulePeriods(d.id, todayUTC, todayUTC)] as const)
+      )
+    );
+
+    const formatted = departments.map((d) => {
+      const deptPeriods = periodsByDept.get(d.id) ?? [];
+      return {
       id: d.id,
       name: d.name,
       venueName: d.venueName || "Assigned Workplace Venue",
@@ -77,7 +87,7 @@ export async function GET() {
         return {
           id: e.id,
           name: e.name,
-          workingDays: e.workingDays,
+          workingDays: resolveWorkingDaysForDate(e.workingDays, e.id, todayUTC, deptPeriods),
           hasBiometricsRegistered: e._count.biometricCredentials > 0,
           biometricResetRequested: e.biometricResetRequested,
           biometricResetAllowed: e.biometricResetAllowed,
@@ -93,7 +103,8 @@ export async function GET() {
             : null,
         };
       }),
-    }));
+    };
+    });
 
     return NextResponse.json(formatted, {
       headers: {

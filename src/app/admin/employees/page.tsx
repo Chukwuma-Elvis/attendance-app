@@ -18,6 +18,13 @@ type Employee = {
   customCheckOutEndTime?: string | null;
   pinCheckInAllowed?: boolean;
   hasPinSet?: boolean;
+  activeSchedule?: {
+    id: string;
+    name: string;
+    validFrom: string;
+    validTo: string;
+    workingDays: number[];
+  } | null;
   _count?: {
     biometricCredentials: number;
   };
@@ -250,6 +257,11 @@ export default function EmployeesPage() {
               {emp.biometricResetAllowed && !emp.biometricResetRequested && (
                 <span className="text-[11px] bg-brand-soft text-brand font-medium px-2 py-0.5 rounded border border-brand-border">
                   Reset allowed
+                </span>
+              )}
+              {emp.activeSchedule && (
+                <span className="text-[11px] bg-brand-soft text-brand font-medium px-2 py-0.5 rounded border border-brand-border">
+                  Roster: {emp.activeSchedule.name}
                 </span>
               )}
               {(emp.customCheckInStartTime || emp.customCheckInCutoffTime) && (

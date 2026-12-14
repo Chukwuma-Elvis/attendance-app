@@ -58,6 +58,7 @@ model Department {
   penaltyRules       PenaltyRule[]
   admins             AdminAccount[]
   pendingChanges     PendingChange[]
+  schedulePeriods    SchedulePeriod[]
 
   @@map("departments")
 }
@@ -102,6 +103,7 @@ model Employee {
   attendance           Attendance[]
   infractions          Infraction[]
   biometricCredentials BiometricCredential[]
+  scheduleAssignments  ScheduleAssignment[]
 
   @@map("employees")
 }
@@ -201,4 +203,34 @@ model PendingChange {
   resolvedBy   String?
 
   @@map("pending_changes")
+}
+
+// Time-bound weekly schedule published via the drag-and-drop schedule builder.
+// Effective for all dates in [validFrom, validTo] inclusive; outside that range
+// employees automatically revert to their base Employee.workingDays.
+model SchedulePeriod {
+  id           String               @id @default(cuid())
+  departmentId String
+  department   Department           @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name         String
+  validFrom    DateTime             @db.Date
+  validTo      DateTime             @db.Date
+  createdBy    String
+  createdAt    DateTime             @default(now())
+  assignments  ScheduleAssignment[]
+
+  @@index([departmentId, validFrom, validTo])
+  @@map("schedule_periods")
+}
+
+model ScheduleAssignment {
+  id               String         @id @default(cuid())
+  schedulePeriodId String
+  schedulePeriod   SchedulePeriod @relation(fields: [schedulePeriodId], references: [id], onDelete: Cascade)
+  employeeId       String
+  employee         Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workingDays      Int[]          @default([])
+
+  @@unique([schedulePeriodId, employeeId])
+  @@map("schedule_assignments")
 }

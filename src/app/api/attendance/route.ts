@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { queuePendingChange } from "@/lib/approvals";
+import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 
 // Statuses that carry a cash deduction - these are the ones the assistant
 // account cannot apply directly, per the approval policy.
@@ -25,14 +26,21 @@ export async function GET(req: NextRequest) {
   const date = new Date(dateParam);
   const dayOfWeek = date.getUTCDay();
 
-  const employees = await prisma.employee.findMany({
-    where: { active: true, departmentId: session.departmentId },
-    orderBy: { name: "asc" },
-    include: { attendance: { where: { date } } },
-  });
+  const [employees, periods] = await Promise.all([
+    prisma.employee.findMany({
+      where: { active: true, departmentId: session.departmentId },
+      orderBy: { name: "asc" },
+      include: { attendance: { where: { date } } },
+    }),
+    fetchDepartmentSchedulePeriods(session.departmentId, date, date),
+  ]);
 
-  const onDuty = employees.filter((e) => e.workingDays.includes(dayOfWeek) || e.attendance.length > 0);
-  const offDuty = employees.filter((e) => !e.workingDays.includes(dayOfWeek) && e.attendance.length === 0);
+  const onDuty = employees.filter(
+    (e) => resolveWorkingDaysForDate(e.workingDays, e.id, date, periods).includes(dayOfWeek) || e.attendance.length > 0
+  );
+  const offDuty = employees.filter(
+    (e) => !resolveWorkingDaysForDate(e.workingDays, e.id, date, periods).includes(dayOfWeek) && e.attendance.length === 0
+  );
 
   const rows = onDuty.map((e) => {
     const att = e.attendance[0];

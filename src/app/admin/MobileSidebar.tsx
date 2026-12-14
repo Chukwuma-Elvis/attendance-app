@@ -7,6 +7,7 @@ import {
   IconAlertTriangle,
   IconCalendar,
   IconCalendarCheck,
+  IconCalendarRange,
   IconDashboard,
   IconMenu,
   IconReceipt,
@@ -20,6 +21,7 @@ import {
 export type NavIconKey =
   | "dashboard"
   | "attendance"
+  | "schedule"
   | "calendar"
   | "infractions"
   | "users"
@@ -46,6 +48,8 @@ function renderNavIcon(icon: NavIconKey) {
       return <IconDashboard size={16} />;
     case "attendance":
       return <IconCalendarCheck size={16} />;
+    case "schedule":
+      return <IconCalendarRange size={16} />;
     case "calendar":
       return <IconCalendar size={16} />;
     case "infractions":

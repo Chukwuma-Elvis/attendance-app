@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { fetchDepartmentSchedulePeriods, resolveWorkingDaysForDate } from "@/lib/schedule";
 
 export type EmployeeDeductionBreakdown = {
   employeeId: string;
@@ -43,6 +44,11 @@ export async function computeDeductions(opts: {
     },
   });
 
+  const schedulePeriods =
+    opts?.from && opts?.to
+      ? await fetchDepartmentSchedulePeriods(opts.departmentId, opts.from, opts.to)
+      : [];
+
   return employees.map((emp) => {
     const present = emp.attendance.filter((a) => a.status === "PRESENT").length;
     const late = emp.attendance.filter((a) => a.status === "LATE").length;
@@ -58,9 +64,10 @@ export async function computeDeductions(opts: {
         const dStr = cur.toISOString().slice(0, 10);
         const dayOfWeek = cur.getUTCDay();
         const att = attMap.get(dStr);
+        const effectiveDays = resolveWorkingDaysForDate(emp.workingDays, emp.id, cur, schedulePeriods);
         if (att) {
           if (att.status === "OFF_DAY") offCount++;
-        } else if (!emp.workingDays.includes(dayOfWeek)) {
+        } else if (!effectiveDays.includes(dayOfWeek)) {
           offCount++;
         }
       }

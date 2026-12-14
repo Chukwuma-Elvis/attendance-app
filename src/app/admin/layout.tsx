@@ -6,6 +6,7 @@ import MobileSidebar, { type NavItem } from "./MobileSidebar";
 const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/attendance", label: "Mark Attendance", icon: "attendance" },
+  { href: "/admin/schedule", label: "Schedule Builder", icon: "schedule" },
   { href: "/admin/month-summary", label: "Month Summary", icon: "calendar" },
   { href: "/admin/infractions", label: "Infractions", icon: "infractions" },
   { href: "/admin/employees", label: "Employees", icon: "users" },

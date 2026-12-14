@@ -20,6 +20,7 @@
     "db:studio": "prisma studio",
     "db:backup": "tsx scripts/backup-db.ts",
     "db:restore": "tsx scripts/restore-db.ts",
+    "db:purge-deductions": "tsx scripts/purge-prior-deductions.ts",
     "backup:schedule": "tsx scripts/schedule-backup.ts",
     "backup:unschedule": "tsx scripts/schedule-backup.ts remove",
     "linkedin:publish": "tsx scripts/publish-linkedin.ts"
