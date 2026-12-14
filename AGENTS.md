@@ -48,4 +48,4 @@ Context for AI agents and team members working in this repository.
 ## Lifecycle work in progress
 Per-change artifacts live in `sdlc/<change-slug>/`. Before doing any work on a change, read its `WORKLOG.md` first: it holds the current state, the next action, every decision made so far, and the agreed conventions. Continue from its "Resume here" section, follow its decisions and conventions, and update it as you work. Then read `intent.md`, `spec.md` and `plan.md` before changing code for that change.
 Active change: None.
-Completed changes: `sdlc/schedule-builder-and-purge/WORKLOG.md`, `sdlc/frontend-design-revamp/WORKLOG.md`, `sdlc/attendance-ci-cd/WORKLOG.md`, `sdlc/pentagi-security-hardening/WORKLOG.md`, `sdlc/ui-performance-opt/WORKLOG.md`.
+Completed changes: `sdlc/auto-absent-and-employee-history/WORKLOG.md`, `sdlc/schedule-builder-and-purge/WORKLOG.md`, `sdlc/frontend-design-revamp/WORKLOG.md`, `sdlc/attendance-ci-cd/WORKLOG.md`, `sdlc/pentagi-security-hardening/WORKLOG.md`, `sdlc/ui-performance-opt/WORKLOG.md`.
